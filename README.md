@@ -174,16 +174,17 @@ Danish (`da-DK`), Swedish (`sv-SE`), Norwegian Bokmål (`nb-NO`), Czech (`cs-CZ`
 Turkish (`tr-TR`), Hungarian (`hu-HU`), Romanian (`ro-RO`), Croatian (`hr-HR`),
 Bulgarian (`bg-BG`), Slovak (`sk-SK`), Finnish (`fi-FI`), Slovenian (`sl-SI`),
 Catalan (`ca-ES`), Hebrew (`he-IL`), Indonesian (`id-ID`), Malay (`ms-MY`), Thai
-(`th-TH`), Vietnamese (`vi-VN`), Tamil (`ta-IN`), Arabic (`ar`), Hindi (`hi`),
+(`th-TH`), Vietnamese (`vi-VN`), Tamil (`ta-IN`), Hindi (`hi`),
 Simplified Chinese (`zh-Hans`), Traditional Chinese
 (`zh-Hant`), Japanese (`ja-JP`), Korean (`ko-KR`) and Welsh (`cy-GB`). Localization is delivered in language
 stages (see `doc/plan.md` §14): a language ships only once its UI catalog, its own
 time grammar with tests, and an adapted phrase catalog exist, so nothing appears in
-the picker half-finished. Welsh, Arabic, both Chinese packs and Japanese are
-machine-drafted, so each appears in both language menus with a *draft — pending
-native review* marker until a native speaker has checked it. The packs authored
-for this project (French, German, Spanish, Italian, Dutch, Portuguese, Polish,
-Russian, Greek) are not marked but still need a native speaker's review.
+the picker half-finished. Welsh, Arabic, Hindi, both Chinese packs, Japanese,
+Korean and all nineteen M2.7 additions are machine-drafted, so each appears in both
+language menus with a *draft — pending native review* marker until a native speaker
+has checked it. The packs authored for this project (French, German, Spanish,
+Italian, Dutch, Portuguese, Polish, Russian, Greek) are not marked but still need a
+native speaker's review.
 
 To *hear* Welsh you need a Welsh SAPI voice, which Windows does not include.
 Install [Techiaith TTS](https://techiaith.cymru/en/products/techiaith-tts/) (free,

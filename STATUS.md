@@ -9,7 +9,7 @@
 | Check | Result |
 |---|---|
 | `dotnet build SoliloClock.sln -c Release` | 0 warnings, 0 errors |
-| `dotnet test test/SoliloClock.Tests/SoliloClock.Tests.csproj -c Release --no-build` | **756 passed**, 0 failed, 0 skipped |
+| `dotnet test test/SoliloClock.Tests/SoliloClock.Tests.csproj -c Release --no-build` | **757 passed**, 0 failed, 0 skipped |
 | Release executable startup | Process stayed alive through a 7-second smoke check; no leftover process |
 | Catalog deployment | All 36 UI catalogs and all 36 phrase catalogs present in the build output (the seventeen original locales plus the nineteen M2.7 additions from `da-DK` to `ta-IN`) |
 | Single-exe packaging (2026-11-30) | The published 156 MB exe was copied alone into an empty folder (no `Resources` beside it), launched, and its window read through UI Automation: brand, tooltips, interval heading, **Speak now**, theme name, **I'm feeling lucky**, opacity label, status and footer all showed translated text, not keys |
@@ -19,6 +19,7 @@
 | M2.7 wave 2 | Turkish, Hungarian, Romanian, Croatian, Bulgarian, Slovak and Finnish each ship the same three-part pack; accusative/dative hours, *negyed tíz*, *fără douăzeci de minute*, *petnaest minuta do deset*, *bez petnaest deset*, *pol desiatej* and *puoli kymmenen* are asserted, as are all 1,440 minutes |
 | M2.7 waves 3–4 | Slovenian, Catalan, Hebrew, Indonesian, Malay, Thai, Vietnamese and Tamil each ship the same three-part pack; *in petnajst*/*dvajset minut do deset*, *les deu menys quart*, *השעה עשר פחות רבע*, *setengah sepuluh*, *kurang suku*, *เก้าโมงครึ่ง*, *chín giờ rưỡi* and *பத்து மணிக்கு இருபது நிமிடம்* are asserted, as are all 1,440 minutes; Hebrew resolves right-to-left |
 | UI string completeness | Reflected test requires every `LocalizationKeys` constant in every shipped catalog; all 36 catalogs now hold 75 keys |
+| Shipped-locale gate | `LocaleDefinition.IsShipped` now requires UI strings, time grammar **and** a phrase catalog; a test covers all three flags, so a locale cannot enter the picker half-finished |
 | Voice menu grouping | `VoiceCatalog.Speaks` tests cover language matching and blank cultures; matching voices are grouped ahead of others and a pinned incompatible voice is labelled. The open menu itself was not clicked through |
 | French phrasing | 18 natural 12-hour cases, 7 twenty-four-hour and 4 exact-reading cases assert the whole sentence |
 | French catalogs | 100 phrases load with zero diagnostics, share the English ids, and keep the reviewed metadata |
@@ -316,7 +317,9 @@ what the user then sees and hears.
 - The Voice menu groups voices by the announcement language and labels an
   incompatible pinned voice, but the opened menu itself was not clicked through; the
   matching logic is unit-tested, the rendering is not.
-- Speech rate/volume, joke rate and tone still have no settings UI.
+- Speech rate/volume, joke rate, tone, family-friendly, 12/24-hour and natural-time
+  settings exist only in `settings.json`; there is no settings UI or tray Settings
+  entry yet (tracked for M3/M4).
 - RTL, CJK, Devanagari shaping, high-contrast, screen-reader output and multi-monitor
   behavior remain visually unverified.
 - The self-contained single-file release is ~156 MB and has had no compression or

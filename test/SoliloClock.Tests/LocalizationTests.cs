@@ -36,6 +36,18 @@ public sealed class LocalizationTests
     }
 
     [Fact]
+    public void IsShipped_RequiresStringsGrammarAndPhrases()
+    {
+        var complete = new LocaleDefinition(
+            "xx-XX", "Test", "Test", LocalizationStage.Foundation, true, true, true);
+
+        Assert.True(complete.IsShipped);
+        Assert.False((complete with { HasUiStrings = false }).IsShipped);
+        Assert.False((complete with { HasTimeGrammar = false }).IsShipped);
+        Assert.False((complete with { HasPhraseCatalog = false }).IsShipped);
+    }
+
+    [Fact]
     public void UnknownLocale_FallsBackToEnglishWithADiagnostic()
     {
         var result = LocalizationCatalog.Load(LocalizationCatalog.DefaultDirectory, "uk-UA");

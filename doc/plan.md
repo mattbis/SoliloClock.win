@@ -618,6 +618,10 @@ which languages lack a compatible voice.
 ### M3 — Delight and reminders
 - [ ] Opt-in usage/break reminders, measured session activity and cooldowns.
 - [ ] Quiet hours, tone presets, categories, rare easter eggs and optional chimes.
+- [ ] **Surface the settings that already exist only in JSON:** 12/24-hour format,
+      natural vs exact time, joke rate, tone, family-friendly mode and speech
+      rate/volume, reachable from a small tray **Settings** entry (the tray menu in §4
+      already promises it). Keep the main window free of a giant settings panel.
 - [ ] Speech bubble animation, reduced motion, optional hotkey.
 
 ### M4 — Polish and distribution
@@ -638,7 +642,8 @@ which languages lack a compatible voice.
 - [ ] Verify a compressed build still starts, loads embedded catalogs and lists voices;
       record startup time and working set before/after in STATUS alongside the file size.
 - [ ] Installer optional; reproducible release packaging and checksums.
-- [ ] Automated tests, clean logging, documentation and accessibility pass.
+- [ ] Automated tests, clean logging, documentation and accessibility pass, including a
+      refreshed README screenshot (the current `doc/screenshot.png` predates the lucky button).
 - [ ] **Voice character in the tray:** **Options → Voice character** with rate presets
       (*Normal*, *Brisk*, *Slow*, *Very slow*), volume presets and character presets;
       **Test voice** speaks with the current delivery settings.

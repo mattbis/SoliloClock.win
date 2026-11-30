@@ -31,7 +31,8 @@ public sealed record LocaleDefinition(
     bool HasPhraseCatalog,
     bool IsProvisional = false)
 {
-    public bool IsShipped => HasUiStrings && HasTimeGrammar;
+    /// <summary>All three packs are required: strings, grammar and phrases.</summary>
+    public bool IsShipped => HasUiStrings && HasTimeGrammar && HasPhraseCatalog;
 }
 
 /// <summary>
