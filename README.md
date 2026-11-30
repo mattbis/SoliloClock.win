@@ -107,8 +107,9 @@ pwsh local/install-all-packs.ps1 -Install   # add and expose Windows voices (ele
 The publish script produces `artifacts/<runtime>/SoliloClock.exe`. The UI strings
 and phrase catalogs are embedded in the assembly, so this exe works when copied on
 its own; the `Resources` folder beside it only exists so a translation can be
-edited without a rebuild (loose files win over the embedded copy). A self-contained
-build needs the matching runtime pack to be downloadable the first time.
+edited without a rebuild (loose files win over the embedded copy). A self-contained build needs the matching runtime pack to be downloadable the
+first time. It is also large (~156 MB single file); a framework-dependent build is
+much smaller, and size reduction/compression is planned for M4.
 
 ## Using SoliloClock
 

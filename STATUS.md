@@ -319,6 +319,9 @@ what the user then sees and hears.
 - Speech rate/volume, joke rate and tone still have no settings UI.
 - RTL, CJK, Devanagari shaping, high-contrast, screen-reader output and multi-monitor
   behavior remain visually unverified.
+- The self-contained single-file release is ~156 MB and has had no compression or
+  trimming work yet; size reduction is an M4 item (framework-dependent builds are
+  already much smaller).
 - No diagnostics page or rotating log file yet.
 
 ## Next actionable steps
