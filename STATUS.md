@@ -1,7 +1,7 @@
 # STATUS — SoliloClock
 
 **Last updated:** 2026-11-30
-**Stage:** M0, M1 and the original M2 plan are complete: seventeen locales (M2.1–M2.6), each with a UI catalog, 100 phrases and its own time grammar. **M2.7 worldwide expansion is complete: every language Windows itself can speak now ships. Wave 1 added Danish (`da-DK`), Swedish (`sv-SE`), Norwegian Bokmål (`nb-NO`) and Czech (`cs-CZ`); wave 2 added Turkish (`tr-TR`), Hungarian (`hu-HU`), Romanian (`ro-RO`), Croatian (`hr-HR`), Bulgarian (`bg-BG`), Slovak (`sk-SK`) and Finnish (`fi-FI`); waves 3–4 added Slovenian (`sl-SI`), Catalan (`ca-ES`), Hebrew (`he-IL`), Indonesian (`id-ID`), Malay (`ms-MY`), Thai (`th-TH`), Vietnamese (`vi-VN`) and Tamil (`ta-IN`) — 36 locales shipped, none of the Windows-voice languages left.** Twenty-six machine-drafted packs carry the draft marker, the tray menu and close-to-tray dialog mirror for right-to-left Arabic and Hebrew. **M3 is complete:** M3.1 (Settings dialog), M3.2 (quiet hours and opt-in break reminders) and M3.3 (category filters, rare-line pacing, chime, caption animation and the Ctrl+Alt+S hotkey). M4.1 adds an opt-in compressed single-file build for local testing; the rest of M4 and M5 remain.
+**Stage:** M0, M1 and the original M2 plan are complete: seventeen locales (M2.1–M2.6), each with a UI catalog, 100 phrases and its own time grammar. **M2.7 worldwide expansion is complete: every language Windows itself can speak now ships. Wave 1 added Danish (`da-DK`), Swedish (`sv-SE`), Norwegian Bokmål (`nb-NO`) and Czech (`cs-CZ`); wave 2 added Turkish (`tr-TR`), Hungarian (`hu-HU`), Romanian (`ro-RO`), Croatian (`hr-HR`), Bulgarian (`bg-BG`), Slovak (`sk-SK`) and Finnish (`fi-FI`); waves 3–4 added Slovenian (`sl-SI`), Catalan (`ca-ES`), Hebrew (`he-IL`), Indonesian (`id-ID`), Malay (`ms-MY`), Thai (`th-TH`), Vietnamese (`vi-VN`) and Tamil (`ta-IN`) — 36 locales shipped, none of the Windows-voice languages left.** Twenty-six machine-drafted packs carry the draft marker, the tray menu and close-to-tray dialog mirror for right-to-left Arabic and Hebrew. **M3 is complete:** M3.1 (Settings dialog), M3.2 (quiet hours and opt-in break reminders) and M3.3 (category filters, rare-line pacing, chime, caption animation and the Ctrl+Alt+S hotkey). M4.1 adds an opt-in compressed single-file build for local testing; the remaining M4 work is now **M4.2** (release shape, voice character and finishing) and, with M5, is still outstanding.
 **Name:** SoliloClock.
 
 ## Verification in this run
@@ -394,7 +394,7 @@ what the user then sees and hears.
   behavior remain visually unverified.
 - The default self-contained single-file release is still ~156 MB of disk.
   `-Compress` yields a ~67 MiB exe, but its measured working set is ~250 MB against
-  ~125 MB uncompressed, so the rest of M4 still has to choose the release shape.
+  ~125 MB uncompressed, so M4.2 still has to choose the release shape.
   Trimming stays off: WPF and reflection-based `System.Speech` are unsafe to trim,
   and `InvariantGlobalization` would break the 36 cultures. Framework-dependent
   builds remain the genuinely small option.
@@ -409,6 +409,6 @@ what the user then sees and hears.
 3. **Visual verification** of the Arabic and Hebrew RTL window/tray, CJK, Thai,
    Devanagari and Tamil line breaking and font fallback, plus one audible announcement
    per language on a machine with the voice.
-4. M4 (remaining): choose the release size/shape on measured evidence and add the
+4. M4.2: choose the release size/shape on measured evidence and add the
    voice-character pass.
 5. M5: package the app as MSIX and add Microsoft Store publishing scripts (next).

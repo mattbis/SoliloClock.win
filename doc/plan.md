@@ -110,7 +110,7 @@ infrastructure and the English reference landed first; each later stage adds one
 region at a time, beginning in Western Europe. Nothing is marked shipped until
 its UI strings, time grammar, catalog and voice guidance are real.
 
-### Voice character and delivery — planned M4
+### Voice character and delivery — planned M4.2
 
 The installed voice decides *who* speaks; delivery settings decide *how*. They stay
 independent of the UI language, speech language and pinned voice, and apply equally
@@ -341,7 +341,7 @@ Use stable IDs across translations. Catalogs may be partial; validate schema and
 
 - Announcement interval (15/30/45/60), next-announcement preview.
 - UI language, spoken language, installed voice, and voice delivery: speech rate
-  and volume (already stored), plus M4's pitch, emphasis, character preset and
+  and volume (already stored), plus M4.2's pitch, emphasis, character preset and
   optional per-announcement variation.
 - 12/24-hour format; optional natural time expressions vs exact numeric time.
 - Theme, opacity, always-on-top, animations, reduced motion.
@@ -652,22 +652,24 @@ which languages lack a compatible voice.
       instead of keys. Its settled working set was 246–252 MB against 120–128 MB,
       so the release-shape decision keeps weighing RAM against disk.
 
+**M4.2 — Release shape, voice character and finishing (not started).**
 - [ ] Portable self-contained Windows build (consider x64 and ARM64 if practical).
-- [ ] **Shrink the self-contained release.** The current single-file exe is ~156 MB,
-      which is too big to hand out casually. Set a size budget, measure every publish,
-      and try in order: `EnableCompressionInSingleFile=true` (packed assemblies, smaller
-      download, slightly slower first start), dropping `IncludeNativeLibrariesForSelfExtract`
-      if its loose-native alternative is acceptable, and `PublishReadyToRun=false` (ReadyToRun
-      inflates size for startup speed). Keep a framework-dependent build (~a few MB) as the
-      default for an installer and offer self-contained portable as the opt-in — document
-      both sizes in the README and STATUS.
+- [ ] **Choose the release shape and set a size budget.** M4.1 already proved the
+      compressed single-file build works (66.6 MiB against 149.3 MiB, but ~250 MB
+      working set against ~125 MB). Decide on measured evidence which artifact ships
+      as the default, and try the remaining size levers: dropping
+      `IncludeNativeLibrariesForSelfExtract` if its loose-native alternative is
+      acceptable, and `PublishReadyToRun=false` (ReadyToRun inflates size for startup
+      speed). Keep a framework-dependent build (~a few MB) as the default for an
+      installer and offer self-contained portable as the opt-in — document both sizes
+      in the README and STATUS.
 - [ ] **Do not trim.** `PublishTrimmed` is unsupported/unsafe for WPF and reflection-based
       `System.Speech`; a trimmed build may lose catalogs or fail to start. Record the reason
       rather than shipping one, and do not enable `InvariantGlobalization` (it would break the
       36 localized cultures). Beware third-party packers such as UPX: antivirus false
       positives and extraction cost need measuring before they are acceptable.
-- [ ] Verify a compressed build still starts, loads embedded catalogs and lists voices;
-      record startup time and working set before/after in STATUS alongside the file size.
+- [ ] Verify the chosen release artifact starts, loads embedded catalogs and lists
+      installed voices; record startup time and working set in STATUS alongside the file size.
 - [ ] Installer optional; reproducible release packaging and checksums.
 - [ ] Automated tests, clean logging, documentation and accessibility pass, including a
       refreshed README screenshot (the current `doc/screenshot.png` predates the lucky button).

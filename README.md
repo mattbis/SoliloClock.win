@@ -65,7 +65,7 @@ The M0 skeleton and M1 "minimum lovable product" are implemented:
   close-to-tray dialog mirror for Arabic and Hebrew.
 
 Not yet implemented: native-speaker review of the drafted packs, diagnostics page,
-installer and MSIX packaging (M4/M5). Welsh is usable but explicitly a draft, not a
+installer (M4.2) and MSIX packaging (M5). Welsh is usable but explicitly a draft, not a
 finished translation.
 
 ## Requirements
