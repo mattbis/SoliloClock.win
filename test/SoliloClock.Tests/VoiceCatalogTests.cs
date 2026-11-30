@@ -47,6 +47,14 @@ public sealed class VoiceCatalogTests
     }
 
     [Fact]
+    public void Speaks_MatchesByLanguageAndRejectsVoicesWithoutACulture()
+    {
+        Assert.True(VoiceCatalog.Speaks(new VoiceOption("Julie", "fr-CA"), "fr-FR"));
+        Assert.False(VoiceCatalog.Speaks(new VoiceOption("David", "en-US"), "fr-FR"));
+        Assert.False(VoiceCatalog.Speaks(new VoiceOption("Unlabelled", " "), "en-GB"));
+    }
+
+    [Fact]
     public void PreferredFor_ReturnsNullWhenOnlyOtherLanguagesAreInstalled()
     {
         Assert.Null(VoiceCatalog.PreferredFor(Mixed, "de-DE"));

@@ -20,7 +20,7 @@ public sealed class PhraseSelector
     public PhraseSelector(
         IEnumerable<Phrase> phrases,
         Random? random = null,
-        int historyLimit = 20)
+        int historyLimit = 50)
     {
         _phrases = phrases?.ToList() ?? throw new ArgumentNullException(nameof(phrases));
         _random = random ?? new Random();

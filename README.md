@@ -16,15 +16,15 @@ The M0 skeleton and M1 "minimum lovable product" are implemented:
 
 - Animated vector analog clock and digital readout.
 - Four interval buttons: **15**, **30**, **45**, **60**.
-- Windows SAPI speech, **Speak now**, mute, and an English announcement formatter.
+- Windows SAPI speech, **Speak now**, **I'm feeling lucky**, mute, and an English announcement formatter.
 - Wall-clock scheduling with explicit anchored 45-minute semantics; missed
   announcements after sleep/resume are skipped rather than replayed.
 - Five bundled themes: Pink, Blue, Black, Neon, Transparent.
 - Tray icon with interval, mute, theme, options, show and exit commands; close
   hides to tray with a one-time explanation.
 - Single-instance behavior; a second launch reveals the existing clock.
-- 100-line English phrase catalog at a 25% joke rate with no repeats in the last
-  20 selections.
+- 100-line English phrase catalog, paced at about one joke in ten announcements
+  with no repeats within 50 selections; **I'm feeling lucky** adds a line on demand.
 - Settings persisted atomically to `%APPDATA%\SoliloClock\settings.json`.
 - **M2.1 localization foundation:** per-locale UI string catalogs, an independent
   speech language, a locale-keyed time-formatter factory, an installed-voice picker
@@ -104,9 +104,11 @@ pwsh local/install-all-packs.ps1            # report which voice can speak each 
 pwsh local/install-all-packs.ps1 -Install   # add and expose Windows voices (elevated)
 ```
 
-The publish script produces `artifacts/<runtime>/SoliloClock.exe`. A
-self-contained build needs the matching runtime pack to be downloadable the
-first time.
+The publish script produces `artifacts/<runtime>/SoliloClock.exe`. The UI strings
+and phrase catalogs are embedded in the assembly, so this exe works when copied on
+its own; the `Resources` folder beside it only exists so a translation can be
+edited without a rebuild (loose files win over the embedded copy). A self-contained
+build needs the matching runtime pack to be downloadable the first time.
 
 ## Using SoliloClock
 
@@ -121,6 +123,8 @@ first time.
   **Speak now** is always explicit and still speaks.
 - **Speak now** speaks the current time immediately and may include a line from
   the phrase catalog, per the joke rate.
+- **I'm feeling lucky** speaks the time and always adds a phrase, so a line can be
+  heard on demand without waiting for the next scheduled joke.
 - **Close** hides the window to the tray and explains this the first time.
   **Exit** is in the tray menu. Left-clicking the tray icon shows the clock.
 - The theme chip cycles all five themes; the tray menu also lists them. In the
@@ -149,7 +153,10 @@ Themes only change appearance; they do not affect voice or language.
 Speech uses Windows SAPI through `System.Speech`. The voice list is whatever
 Windows actually has installed, shown with the culture each voice speaks;
 `Options → Voice` offers **Test voice** and states outright when no installed
-voice can speak the selected language. The app never claims a language can speak
+voice can speak the selected language. Voices that speak the announcement language
+are grouped under **Speaks <language>** ahead of other installed voices, and a
+pinned voice that cannot speak the language is labelled rather than left looking
+valid. The app never claims a language can speak
 without a compatible voice, and never lets an English voice pronounce French text
 just because it happened to be the last one used.
 
@@ -235,8 +242,11 @@ UI. Fields per entry: `id`, `text`, `category`, `tone`,
 Selection:
 
 - Time is always announced first; a joke is an optional extra sentence.
-- Default 25% joke rate (0/10/25/50/100 supported by settings).
-- Weighted random selection, no repeat of a phrase in the last 20 picks.
+- Default 10% joke rate (0/10/25/50/100 supported by settings), so the catalog is
+  not exhausted quickly. Older settings that still hold the previous 25% default
+  are migrated to 10% once; an explicitly chosen value is kept.
+- **I'm feeling lucky** always adds a phrase, regardless of the joke rate.
+- Weighted random selection, no repeat of a phrase in the last 50 picks.
 - Tone presets: polite (polite lines only), cheeky (polite + cheeky), unhinged
   (all). Default cheeky.
 - Day-part windows keep morning/afternoon/evening/late-night lines in context.

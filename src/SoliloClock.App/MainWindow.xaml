@@ -45,6 +45,7 @@
         <RowDefinition Height="Auto" />
         <RowDefinition Height="Auto" />
         <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
       </Grid.RowDefinitions>
 
       <Grid Grid.Row="0" Background="Transparent" Margin="2,0,0,2"
@@ -192,7 +193,14 @@
         </ToggleButton>
       </Grid>
 
-      <StackPanel Grid.Row="5"
+      <Button Grid.Row="5"
+              Margin="0,8,0,0"
+              Style="{StaticResource SecondaryButtonStyle}"
+              Content="{Binding Strings.FeelingLucky}"
+              Command="{Binding FeelingLuckyCommand}"
+              AutomationProperties.Name="{Binding Strings.FeelingLucky}" />
+
+      <StackPanel Grid.Row="6"
                   Margin="0,10,0,0"
                   Visibility="{Binding IsTransparentTheme, Converter={StaticResource BoolToVisibility}}">
         <Grid>
@@ -213,7 +221,7 @@
                 AutomationProperties.Name="{Binding Strings.WindowOpacity}" />
       </StackPanel>
 
-      <Border Grid.Row="6"
+      <Border Grid.Row="7"
               Margin="0,12,0,0"
               MinHeight="56"
               CornerRadius="14"
@@ -231,7 +239,7 @@
                    AutomationProperties.Name="{Binding Strings.LastSpokenName}" />
       </Border>
 
-      <TextBlock Grid.Row="7"
+      <TextBlock Grid.Row="8"
                  Text="{Binding Status}"
                  FontSize="10"
                  TextWrapping="Wrap"
@@ -239,7 +247,7 @@
                  Margin="3,8,3,0"
                  Foreground="{DynamicResource TextSecondaryBrush}" />
 
-      <TextBlock Grid.Row="8"
+      <TextBlock Grid.Row="9"
                  Text="{Binding Strings.FooterHint}"
                  FontSize="9"
                  Margin="0,6,0,0"

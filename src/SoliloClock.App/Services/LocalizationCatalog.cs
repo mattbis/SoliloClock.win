@@ -61,27 +61,25 @@ public static class LocalizationCatalog
         var requested = LocaleRegistry.NormalizeTag(locale);
         var strings = new Dictionary<string, string>(StringComparer.Ordinal);
         var usedFallback = false;
+        var allowBundled = BundledResource.IsSameDirectory(directory, DefaultDirectory);
 
-        ReadCatalog(Path.Combine(directory, FallbackLocale + ".json"), strings, diagnostics);
+        ReadCatalog(Path.Combine(directory, FallbackLocale + ".json"), allowBundled, strings, diagnostics);
 
         if (!string.Equals(requested, FallbackLocale, StringComparison.OrdinalIgnoreCase))
         {
             var path = Path.Combine(directory, requested + ".json");
-            if (!File.Exists(path))
+            var localized = new Dictionary<string, string>(StringComparer.Ordinal);
+            if (ReadCatalog(path, allowBundled, localized, diagnostics))
             {
-                usedFallback = true;
-                AddDiagnostic(diagnostics, $"No interface strings for '{requested}'; using {FallbackLocale}.");
+                foreach (var pair in localized)
+                {
+                    strings[pair.Key] = pair.Value;
+                }
             }
             else
             {
-                var localized = new Dictionary<string, string>(StringComparer.Ordinal);
-                if (ReadCatalog(path, localized, diagnostics))
-                {
-                    foreach (var pair in localized)
-                    {
-                        strings[pair.Key] = pair.Value;
-                    }
-                }
+                usedFallback = true;
+                AddDiagnostic(diagnostics, $"No interface strings for '{requested}'; using {FallbackLocale}.");
             }
         }
 
@@ -95,25 +93,28 @@ public static class LocalizationCatalog
 
     private static bool ReadCatalog(
         string path,
+        bool allowBundled,
         IDictionary<string, string> target,
         ICollection<string> diagnostics)
     {
-        if (!File.Exists(path))
+        var fileName = Path.GetFileName(path);
+
+        if (!TryReadText(path, allowBundled, out var json))
         {
-            AddDiagnostic(diagnostics, $"Localization file '{Path.GetFileName(path)}' is missing.");
+            AddDiagnostic(diagnostics, $"Localization file '{fileName}' is missing.");
             return false;
         }
 
         try
         {
-            using var document = JsonDocument.Parse(File.ReadAllText(path));
+            using var document = JsonDocument.Parse(json);
             var root = document.RootElement;
 
             if (root.ValueKind != JsonValueKind.Object ||
                 !root.TryGetProperty("strings", out var entries) ||
                 entries.ValueKind != JsonValueKind.Object)
             {
-                AddDiagnostic(diagnostics, $"{Path.GetFileName(path)} is not a valid localization catalog.");
+                AddDiagnostic(diagnostics, $"{fileName} is not a valid localization catalog.");
                 return false;
             }
 
@@ -127,7 +128,7 @@ public static class LocalizationCatalog
                 if (string.IsNullOrWhiteSpace(value))
                 {
                     skipped++;
-                    AddDiagnostic(diagnostics, $"{Path.GetFileName(path)}: '{entry.Name}' has no text.");
+                    AddDiagnostic(diagnostics, $"{fileName}: '{entry.Name}' has no text.");
                     continue;
                 }
 
@@ -136,16 +137,45 @@ public static class LocalizationCatalog
 
             if (skipped > 0)
             {
-                AddDiagnostic(diagnostics, $"{skipped} empty UI string(s) skipped in {Path.GetFileName(path)}.");
+                AddDiagnostic(diagnostics, $"{skipped} empty UI string(s) skipped in {fileName}.");
             }
 
             return true;
         }
         catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
         {
-            AddDiagnostic(diagnostics, $"Could not read {Path.GetFileName(path)}: {ex.Message}");
+            AddDiagnostic(diagnostics, $"Could not read {fileName}: {ex.Message}");
             return false;
         }
+    }
+
+    /// <summary>
+    /// Loose files next to the exe win so a translation can be corrected without a
+    /// rebuild; the embedded copy is the fallback that keeps a single-file exe whole.
+    /// </summary>
+    private static bool TryReadText(string path, bool allowBundled, out string json)
+    {
+        if (File.Exists(path))
+        {
+            try
+            {
+                json = File.ReadAllText(path);
+                return true;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                json = string.Empty;
+                return false;
+            }
+        }
+
+        if (allowBundled && BundledResource.TryRead("Localization/" + Path.GetFileName(path), out json))
+        {
+            return true;
+        }
+
+        json = string.Empty;
+        return false;
     }
 
     private static void AddDiagnostic(ICollection<string> diagnostics, string message)

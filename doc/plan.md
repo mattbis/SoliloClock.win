@@ -99,16 +99,47 @@ Initial language targets (UI and original phrase catalogs; speech depends on ins
 
 - Use **BCP-47 locale codes** (`en-GB`, `fr-FR`, `de-DE`, `ar`, `ja-JP`, etc.). Include regional voice variants where available.
 - Separate UI language, speech language and selected installed voice. Default to system locale and an appropriate installed voice.
-- Voice dropdown must show only actually installed/supported voices, with **Test Voice** and a clear fallback message when a language lacks a voice. Never claim every listed language can speak without a compatible TTS voice.
+- Voice dropdown must show only actually installed/supported voices, with **Test Voice** and a clear fallback message when a language lacks a voice. Never claim every listed language can speak without a compatible TTS voice. Group voices that speak the announcement language ahead of the rest, and label a pinned voice that cannot speak it.
 - Phrase catalogs need **human-authored translations/adaptations**, especially for humor. A joke may need a culturally equivalent replacement rather than literal translation. Missing translations fall back to a simple localized time announcement or English only if user opts in.
 - Language-specific time grammar and number handling belong in locale-specific formatter implementations, not naive concatenation.
+- Use Windows-compatible fonts with fallback for CJK, Arabic shaping, Devanagari and other scripts; test bidirectional mixed numbers in Arabic.
+- Phrase text must be safely treated as data, not executable code.
 
 **Rollout:** M2 is delivered in language stages (see §14). The localization
 infrastructure and the English reference landed first; each later stage adds one
 region at a time, beginning in Western Europe. Nothing is marked shipped until
 its UI strings, time grammar, catalog and voice guidance are real.
-- Use Windows-compatible fonts with fallback for CJK, Arabic shaping, Devanagari and other scripts; test bidirectional mixed numbers in Arabic.
-- Phrase text must be safely treated as data, not executable code.
+
+### Voice character and delivery — planned M4
+
+The installed voice decides *who* speaks; delivery settings decide *how*. They stay
+independent of the UI language, speech language and pinned voice, and apply equally
+to scheduled announcements, **Speak now**, **I'm feeling lucky** and **Test voice**.
+
+- **Rate.** SAPI's `-10..10` range already backs `SpeechRate`; expose named presets in
+the tray (**Options → Voice character**): *Normal*, *Brisk*, *Slow* and *Very slow*,
+with very slow deliberately comic (drawn-out time, long pauses between clauses).
+- **Volume.** SAPI `0..100` already backs `SpeechVolume`; expose a few presets
+  (normal, quiet, whisper-quiet) rather than a second mute control.
+- **Pitch and emphasis.** `System.Speech` exposes no `Pitch` property, so these need
+  SSML through `SpeakSsml` (`<prosody pitch="…">`, `<emphasis level="…">`) layered
+  around the already-localized time and phrase text. Treat that text as data: escape
+  it before wrapping, and never let a catalog line inject SSML markup.
+- **Character presets** combine the above for a one-click effect — for example
+  *Glacial robot* (very slow, low pitch, monotone), *Excited announcer* (brisk, high
+  pitch, strong emphasis) and *Sleepy* (slow, quiet, falling pitch). Presets are
+  cosmetic; the clock keeps announcing the correct time either way.
+- **Voice capability is not uniform.** Some SAPI voices render prosody differently
+  or reject SSML outright. Probe with **Test voice**, fall back to plain text when
+  `SpeakSsml` fails, and keep the failure in the status line instead of going silent.
+- **Tray menu shape.** **Options → Voice character** lists presets with checkmarks
+  plus **Test voice**; fine-grained rate, volume, pitch and emphasis values live in
+  settings (and later a settings UI) so the tray stays short.
+- **Optional variation.** A later opt-in can jitter rate and pitch slightly per
+  announcement so repeated lines do not sound identical, capped well inside the
+  preset so the effect stays charming rather than unintelligible.
+- No new dependency and no cloud TTS: everything is the installed Windows SAPI 5
+  voice set the app already uses.
 
 ## 7. The `fortune`-style personality engine
 
@@ -131,13 +162,13 @@ Use a **local catalog of short original lines** with categories, weights, contex
 ### Selection rules
 
 - **Always announce the actual time clearly first**; jokes are an optional second sentence or standalone rare interlude, never a replacement for the time.
-- Defaults: 25% of scheduled announcements include a joke; configurable 0/10/25/50/100%.
-- No repeat within the last 20 selected phrases (or until the catalog is exhausted); weighted random with a recent-history ring buffer.
+- Defaults: 10% of scheduled announcements include a joke; configurable 0/10/25/50/100%. The catalog is paced, not spent.
+- No repeat within the last 50 selected phrases (or until the catalog is exhausted); weighted random with a recent-history ring buffer.
 - Avoid inappropriate late-night chatter, insults, repeated nagging or invasive claims.
 - Avoid false claims like "you've been typing for three hours" unless a measured metric supports it.
 - Content tone presets: **Polite**, **Cheeky**, **Unhinged**. Default Cheeky. All language packs should work with these tags.
 - Provide a **Family-friendly** content filter and an option to disable particular categories.
-- Optional **fortune-only Speak Now** button/menu action.
+- **I'm feeling lucky** button: speaks the time and always adds a phrase, regardless of the scheduled joke rate.
 
 ## 8. Computer-usage reminders
 
@@ -309,7 +340,9 @@ Use stable IDs across translations. Catalogs may be partial; validate schema and
 ## 11. Settings
 
 - Announcement interval (15/30/45/60), next-announcement preview.
-- UI language, spoken language, installed voice, speech rate and volume.
+- UI language, spoken language, installed voice, and voice delivery: speech rate
+  and volume (already stored), plus M4's pitch, emphasis, character preset and
+  optional per-announcement variation.
 - 12/24-hour format; optional natural time expressions vs exact numeric time.
 - Theme, opacity, always-on-top, animations, reduced motion.
 - Joke probability, tone, enabled categories, family-friendly mode.
@@ -379,7 +412,7 @@ Add a sensible `.editorconfig` for C# and XAML; consistent naming, formatting an
 - [x] Correct wall-clock scheduling, with explicit 45-minute semantics.
 - [x] Five selectable themes, including functional transparency.
 - [x] App runs in tray and doesn't waste CPU while hidden.
-- [x] English phrases, 25% joke rate, no immediate repeats.
+- [x] English phrases, paced joke rate, no immediate repeats.
 - [x] No Python, Electron, login, cloud service or admin requirement.
 
 ### M2 — Multilingual, delivered in language stages
@@ -561,7 +594,7 @@ provider exists.
 That is all 36 targeted locales shipped: the original seventeen, every Windows-voice
 language in Microsoft's list, and Welsh through its vendor voice.
 
-- [x] Wave 1 (Nordic + Czech): formatter, 71-key catalog, 100 phrases and tests each.
+- [x] Wave 1 (Nordic + Czech): formatter, complete UI catalog, 100 phrases and tests each.
       Danish and Swedish count the half hour towards the coming hour (*halv ti*,
       *halv tio*); Norwegian uses *på* for minutes to the hour; Czech needs
       nominative/accusative/locative forms and *hodina/hodiny/hodin*.
@@ -591,6 +624,15 @@ which languages lack a compatible voice.
 - [ ] Portable self-contained Windows build (consider x64 and ARM64 if practical).
 - [ ] Installer optional; reproducible release packaging and checksums.
 - [ ] Automated tests, clean logging, documentation and accessibility pass.
+- [ ] **Voice character in the tray:** **Options → Voice character** with rate presets
+      (*Normal*, *Brisk*, *Slow*, *Very slow*), volume presets and character presets;
+      **Test voice** speaks with the current delivery settings.
+- [ ] Pitch and emphasis through escaped SSML (`<prosody>`, `<emphasis>`), with a
+      per-voice capability check and a plain-text fallback when `SpeakSsml` fails.
+- [ ] Persist the full delivery profile (rate and volume exist; add pitch, emphasis,
+      preset and optional variation) and keep it independent of language and voice.
+- [ ] Unit tests for preset mapping, SSML escaping and fallback, plus a manual audible
+      check that very-slow delivery is funny rather than broken.
 
 ## 15. Instructions for the implementing agent
 

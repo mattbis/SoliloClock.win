@@ -21,6 +21,7 @@ public sealed class UiStrings
         Interval45Tooltip = text[LocalizationKeys.IntervalTooltip45];
         Interval60Tooltip = text[LocalizationKeys.IntervalTooltip60];
         SpeakNow = text[LocalizationKeys.ActionSpeakNow];
+        FeelingLucky = text[LocalizationKeys.ActionFeelingLucky];
         ChangeTheme = text[LocalizationKeys.ActionChangeTheme];
         AlwaysOnTop = text[LocalizationKeys.ActionAlwaysOnTop];
         WindowOpacity = text[LocalizationKeys.OpacityLabel];
@@ -49,6 +50,8 @@ public sealed class UiStrings
     public string Interval60Tooltip { get; }
 
     public string SpeakNow { get; }
+
+    public string FeelingLucky { get; }
 
     public string ChangeTheme { get; }
 

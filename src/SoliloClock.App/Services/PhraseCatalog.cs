@@ -31,32 +31,31 @@ public static class PhraseCatalog
     {
         var diagnostics = new List<string>();
         var requested = string.IsNullOrWhiteSpace(locale) ? FallbackLocale : locale;
-        var path = Path.Combine(directory, requested + ".json");
+        var allowBundled = BundledResource.IsSameDirectory(directory, DefaultDirectory);
         var usedFallback = false;
 
-        if (!File.Exists(path))
+        if (!TryReadCatalog(directory, requested, allowBundled, out var json, out var fileName))
         {
             usedFallback = true;
-            path = Path.Combine(directory, FallbackLocale + ".json");
             diagnostics.Add($"No phrase catalog for '{requested}'; using {FallbackLocale}.");
-        }
 
-        if (!File.Exists(path))
-        {
-            diagnostics.Add($"No phrase catalog found in '{directory}'.");
-            return new PhraseLoadResult(Array.Empty<Phrase>(), diagnostics, usedFallback, requested);
+            if (!TryReadCatalog(directory, FallbackLocale, allowBundled, out json, out fileName))
+            {
+                diagnostics.Add($"No phrase catalog found in '{directory}'.");
+                return new PhraseLoadResult(Array.Empty<Phrase>(), diagnostics, usedFallback, requested);
+            }
         }
 
         try
         {
-            using var document = JsonDocument.Parse(File.ReadAllText(path));
+            using var document = JsonDocument.Parse(json);
             var root = document.RootElement;
 
             if (root.ValueKind != JsonValueKind.Object ||
                 !root.TryGetProperty("phrases", out var phrasesElement) ||
                 phrasesElement.ValueKind != JsonValueKind.Array)
             {
-                diagnostics.Add($"{Path.GetFileName(path)} is not a valid phrase catalog.");
+                diagnostics.Add($"{fileName} is not a valid phrase catalog.");
                 return new PhraseLoadResult(Array.Empty<Phrase>(), diagnostics, usedFallback, requested);
             }
 
@@ -101,6 +100,43 @@ public static class PhraseCatalog
             diagnostics.Add($"Could not read phrase catalog: {ex.Message}");
             return new PhraseLoadResult(Array.Empty<Phrase>(), diagnostics, usedFallback, requested);
         }
+    }
+
+    /// <summary>
+    /// Loose files next to the exe win so a translation can be corrected without a
+    /// rebuild; the embedded copy is the fallback that keeps a single-file exe whole.
+    /// </summary>
+    private static bool TryReadCatalog(
+        string directory,
+        string locale,
+        bool allowBundled,
+        out string json,
+        out string fileName)
+    {
+        fileName = locale + ".json";
+        var path = Path.Combine(directory, fileName);
+
+        if (File.Exists(path))
+        {
+            try
+            {
+                json = File.ReadAllText(path);
+                return true;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                json = string.Empty;
+                return false;
+            }
+        }
+
+        if (allowBundled && BundledResource.TryRead("Phrases/" + fileName, out json))
+        {
+            return true;
+        }
+
+        json = string.Empty;
+        return false;
     }
 
     private static bool TryReadPhrase(

@@ -176,6 +176,38 @@ public sealed class LiveLanguageSwitchingTests : IDisposable
         Assert.StartsWith("Il est ", _speech.LastUtterance, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void FeelingLucky_AddsAPhraseEvenWhenTheJokeRateIsZero()
+    {
+        var phraseDirectory = Path.Combine(_directory, "Phrases");
+        Directory.CreateDirectory(phraseDirectory);
+        File.WriteAllText(
+            Path.Combine(phraseDirectory, "en-GB.json"),
+            """
+            { "phrases": [ { "id": "test.001", "text": "A test line.", "category": "computer", "tone": "cheeky" } ] }
+            """);
+
+        var catalog = PhraseCatalog.Load(phraseDirectory, "en-GB");
+        var speech = new FakeSpeechEngine();
+        var settings = new AppSettings { JokePercent = 0 };
+        using var viewModel = new MainViewModel(
+            new SettingsService(_directory),
+            settings,
+            speech,
+            new PhraseSelector(catalog.Phrases),
+            new FakeClock(Startup),
+            catalog,
+            LocalizationCatalog.CreateUiText("en-GB"),
+            TimeFormatterFactory.Resolve("en-GB"));
+
+        viewModel.SpeakNow();
+        Assert.DoesNotContain("A test line.", speech.LastUtterance, StringComparison.Ordinal);
+
+        viewModel.SpeakFeelingLucky();
+        Assert.EndsWith("A test line.", speech.LastUtterance, StringComparison.Ordinal);
+        Assert.StartsWith(LocalizationCatalog.CreateUiText("en-GB")[LocalizationKeys.StatusSpeakingNow], viewModel.Status, StringComparison.Ordinal);
+    }
+
     public void Dispose()
     {
         _viewModel.Dispose();

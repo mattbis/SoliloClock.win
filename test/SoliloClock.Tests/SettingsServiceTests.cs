@@ -39,7 +39,7 @@ public sealed class SettingsServiceTests : IDisposable
 
         Assert.False(result.Recovered);
         Assert.Equal(15, result.Settings.IntervalMinutes);
-        Assert.Equal(25, result.Settings.JokePercent);
+        Assert.Equal(10, result.Settings.JokePercent);
         Assert.Equal("pink", result.Settings.Theme);
         Assert.False(result.Settings.Muted);
         Assert.Null(result.Settings.UiLanguage);
@@ -95,6 +95,24 @@ public sealed class SettingsServiceTests : IDisposable
     }
 
     [Fact]
+    public void OldSettingsWithoutVersion_MigrateTheOldDefaultJokeRateOnce()
+    {
+        Directory.CreateDirectory(_directory);
+        File.WriteAllText(
+            Path.Combine(_directory, "settings.json"),
+            "{ \"IntervalMinutes\": 30, \"JokePercent\": 25 }");
+
+        var result = new SettingsService(_directory).Load();
+
+        Assert.False(result.Recovered);
+        Assert.Equal(10, result.Settings.JokePercent);
+
+        // A rate that was actually chosen is not the old default and must survive.
+        var chosen = new AppSettings { JokePercent = 50 };
+        Assert.Equal(50, SettingsService.Normalize(chosen).JokePercent);
+    }
+
+    [Fact]
     public void Normalize_ClampsAndRepairsInvalidValues()
     {
         var settings = new AppSettings
@@ -111,7 +129,7 @@ public sealed class SettingsServiceTests : IDisposable
         var normalized = SettingsService.Normalize(settings);
 
         Assert.Equal(15, normalized.IntervalMinutes);
-        Assert.Equal(25, normalized.JokePercent);
+        Assert.Equal(10, normalized.JokePercent);
         Assert.Equal("cheeky", normalized.Tone);
         Assert.Equal("pink", normalized.Theme);
         Assert.Equal(1.0, normalized.WindowOpacity, 3);

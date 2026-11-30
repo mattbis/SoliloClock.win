@@ -27,6 +27,17 @@
     <None Update="Resources\Phrases\*.json" CopyToOutputDirectory="PreserveNewest" />
     <!-- UI strings are UTF-8 JSON, not satellite assemblies, so SatelliteResourceLanguages still only affects NuGet assets. -->
     <None Update="Resources\Localization\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Embedded as well: a single-file publish is one exe with no loose JSON beside
+         it, so the catalogs must travel inside the assembly or every UI string and
+         phrase would be missing from a copied exe. -->
+    <EmbeddedResource Include="Resources\Phrases\*.json">
+      <LogicalName>SoliloClock.Resources.Phrases.%(Filename)%(Extension)</LogicalName>
+      <WithCulture>false</WithCulture>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Localization\*.json">
+      <LogicalName>SoliloClock.Resources.Localization.%(Filename)%(Extension)</LogicalName>
+      <WithCulture>false</WithCulture>
+    </EmbeddedResource>
   </ItemGroup>
 
 </Project>

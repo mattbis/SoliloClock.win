@@ -129,9 +129,21 @@ public sealed class SettingsService
 
         settings.WindowOpacity = Math.Clamp(settings.WindowOpacity, 0.4, 1.0);
 
+        if (settings.Version < 1)
+        {
+            // 25% was the old default; move only that untouched value to the
+            // calmer default so a saved settings file follows the new pacing.
+            if (settings.JokePercent == 25)
+            {
+                settings.JokePercent = AppSettings.DefaultJokePercent;
+            }
+
+            settings.Version = 1;
+        }
+
         if (settings.JokePercent is not (0 or 10 or 25 or 50 or 100))
         {
-            settings.JokePercent = 25;
+            settings.JokePercent = AppSettings.DefaultJokePercent;
         }
 
         if (!ContentTones.TryParse(settings.Tone, out var tone))

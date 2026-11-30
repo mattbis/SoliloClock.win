@@ -20,6 +20,7 @@ public static class LocalizationKeys
     public const string IntervalTooltip60 = "interval.tooltip.60";
 
     public const string ActionSpeakNow = "action.speakNow";
+    public const string ActionFeelingLucky = "action.feelingLucky";
     public const string ActionChangeTheme = "action.changeTheme";
     public const string ActionAlwaysOnTop = "action.alwaysOnTop";
     public const string OpacityLabel = "opacity.label";
@@ -66,6 +67,9 @@ public static class LocalizationKeys
     public const string TrayAlwaysOnTop = "tray.alwaysOnTop";
     public const string TrayVoice = "tray.voice";
     public const string TrayVoiceAutomatic = "tray.voiceAutomatic";
+    public const string TrayVoiceGroupMatching = "tray.voiceGroupMatching";
+    public const string TrayVoiceGroupOther = "tray.voiceGroupOther";
+    public const string TrayVoiceIncompatible = "tray.voiceIncompatible";
     public const string TrayTestVoice = "tray.testVoice";
     public const string TrayNoVoiceForLanguage = "tray.noVoiceForLanguage";
     public const string TrayShow = "tray.show";

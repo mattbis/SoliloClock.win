@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 using SoliloClock.Models;
 using SoliloClock.Services;
@@ -268,17 +270,19 @@ public sealed class TrayIconService : IDisposable
 
     /// <summary>
     /// Lists only voices Windows actually reports, with the culture each one
-    /// speaks, plus Test voice. When no installed voice matches the announcement
-    /// language the menu says so instead of implying the language can speak.
+    /// speaks, plus Test voice. Voices that speak the announcement language are
+    /// grouped first, and a pinned voice that cannot speak it is labelled rather
+    /// than left looking valid.
     /// </summary>
     private ToolStripMenuItem BuildVoiceMenu(UiText text)
     {
         var voice = new ToolStripMenuItem(text[LocalizationKeys.TrayVoice]);
         var voices = _viewModel.Voices;
+        var language = _viewModel.AnnouncementLanguageName;
 
         var automatic = new ToolStripMenuItem(text.Format(
             LocalizationKeys.TrayVoiceAutomatic,
-            _viewModel.AnnouncementLanguageName))
+            language))
         {
             Checked = _viewModel.SelectedVoice is null,
         };
@@ -295,21 +299,28 @@ public sealed class TrayIconService : IDisposable
         {
             voice.DropDownItems.Add(new ToolStripSeparator());
 
-            foreach (var installed in voices)
-            {
-                var label = string.IsNullOrWhiteSpace(installed.Culture)
-                    ? installed.Name
-                    : $"{installed.Name} ({installed.Culture})";
+            var matching = voices
+                .Where(installed => VoiceCatalog.Speaks(installed, _viewModel.AnnouncementLocale))
+                .ToList();
+            var others = voices
+                .Where(installed => !VoiceCatalog.Speaks(installed, _viewModel.AnnouncementLocale))
+                .ToList();
 
-                var item = new ToolStripMenuItem(label)
+            if (matching.Count > 0)
+            {
+                voice.DropDownItems.Add(Header(text.Format(LocalizationKeys.TrayVoiceGroupMatching, language)));
+                AddVoiceItems(voice, matching, text, language);
+            }
+
+            if (others.Count > 0)
+            {
+                if (matching.Count > 0)
                 {
-                    Checked = string.Equals(
-                        installed.Name,
-                        _viewModel.SelectedVoice,
-                        StringComparison.OrdinalIgnoreCase),
-                };
-                item.Click += (_, _) => _viewModel.SetVoice(installed.Name);
-                voice.DropDownItems.Add(item);
+                    voice.DropDownItems.Add(new ToolStripSeparator());
+                }
+
+                voice.DropDownItems.Add(Header(text[LocalizationKeys.TrayVoiceGroupOther]));
+                AddVoiceItems(voice, others, text, language);
             }
 
             voice.DropDownItems.Add(new ToolStripSeparator());
@@ -322,15 +333,45 @@ public sealed class TrayIconService : IDisposable
         if (!_viewModel.HasVoiceForLanguage)
         {
             voice.DropDownItems.Add(new ToolStripSeparator());
-            voice.DropDownItems.Add(new ToolStripMenuItem(
-                text.Format(LocalizationKeys.TrayNoVoiceForLanguage, _viewModel.AnnouncementLanguageName))
-            {
-                Enabled = false,
-            });
+            voice.DropDownItems.Add(Header(
+                text.Format(LocalizationKeys.TrayNoVoiceForLanguage, language)));
         }
 
         return voice;
     }
+
+    private void AddVoiceItems(
+        ToolStripMenuItem menu,
+        IEnumerable<VoiceOption> voices,
+        UiText text,
+        string language)
+    {
+        foreach (var installed in voices)
+        {
+            var label = string.IsNullOrWhiteSpace(installed.Culture)
+                ? installed.Name
+                : $"{installed.Name} ({installed.Culture})";
+
+            var selected = string.Equals(
+                installed.Name,
+                _viewModel.SelectedVoice,
+                StringComparison.OrdinalIgnoreCase);
+
+            if (selected && !VoiceCatalog.Speaks(installed, _viewModel.AnnouncementLocale))
+            {
+                label += " — " + text.Format(LocalizationKeys.TrayVoiceIncompatible, language);
+            }
+
+            var item = new ToolStripMenuItem(label) { Checked = selected };
+            item.Click += (_, _) => _viewModel.SetVoice(installed.Name);
+            menu.DropDownItems.Add(item);
+        }
+    }
+
+    private static ToolStripMenuItem Header(string label) => new(label)
+    {
+        Enabled = false,
+    };
 
     /// <summary>
     /// A language's name, plus a draft marker while the locale is provisional, so

@@ -76,6 +76,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
         SelectIntervalCommand = new RelayCommand(ExecuteSelectInterval);
         SpeakNowCommand = new RelayCommand(_ => SpeakNow());
+        FeelingLuckyCommand = new RelayCommand(_ => SpeakFeelingLucky());
         CycleThemeCommand = new RelayCommand(_ => CycleTheme());
         TestVoiceCommand = new RelayCommand(_ => TestVoice());
 
@@ -124,6 +125,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     public ICommand SelectIntervalCommand { get; }
 
     public ICommand SpeakNowCommand { get; }
+
+    public ICommand FeelingLuckyCommand { get; }
 
     public ICommand CycleThemeCommand { get; }
 
@@ -409,11 +412,19 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     }
 
     /// <summary>Speaks immediately, even when scheduled announcements are muted.</summary>
-    public void SpeakNow()
+    public void SpeakNow() => Speak(alwaysIncludePhrase: false);
+
+    /// <summary>
+    /// Speaks the time with a phrase regardless of the scheduled joke rate, so one
+    /// can be heard on demand instead of waiting for the cadence.
+    /// </summary>
+    public void SpeakFeelingLucky() => Speak(alwaysIncludePhrase: true);
+
+    private void Speak(bool alwaysIncludePhrase)
     {
         var local = DateTime.Now;
         var timeText = _formatter.Formatter.Format(local, new TimeFormatOptions(_settings.UseNaturalTime, _settings.Use24Hour));
-        var joke = TrySelectJoke(local);
+        var joke = TrySelectJoke(local, alwaysIncludePhrase);
         var utterance = joke is null ? timeText : $"{timeText} {joke}";
 
         Caption = utterance;
@@ -824,9 +835,9 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         _speech.Speak(utterance, CurrentSpeechOptions);
     }
 
-    private string? TrySelectJoke(DateTime localNow)
+    private string? TrySelectJoke(DateTime localNow, bool alwaysInclude = false)
     {
-        if (!JokePolicy.IncludeJoke(_settings.JokePercent, _random.Next(100)))
+        if (!alwaysInclude && !JokePolicy.IncludeJoke(_settings.JokePercent, _random.Next(100)))
         {
             return null;
         }

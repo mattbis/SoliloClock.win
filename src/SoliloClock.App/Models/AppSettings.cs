@@ -8,6 +8,14 @@ namespace SoliloClock.Models;
 /// </summary>
 public sealed class AppSettings
 {
+    /// <summary>
+    /// Settings schema version, used for one-off migrations. Zero means a file
+    /// written before any migration was tracked; <see cref="SettingsService.Load"/>
+    /// stamps it after migrating.
+    /// </summary>
+    public int Version { get; set; }
+
+
     public int IntervalMinutes { get; set; } = 15;
 
     /// <summary>
@@ -31,8 +39,11 @@ public sealed class AppSettings
 
     public bool UseNaturalTime { get; set; } = true;
 
+    /// <summary>Default chance of a joke, low enough that the catalog lasts.</summary>
+    public const int DefaultJokePercent = 10;
+
     /// <summary>Percentage of scheduled announcements that may include a joke.</summary>
-    public int JokePercent { get; set; } = 25;
+    public int JokePercent { get; set; } = DefaultJokePercent;
 
     public string Tone { get; set; } = "cheeky";
 
