@@ -641,6 +641,17 @@ which languages lack a compatible voice.
       another app already owns the combination.
 
 ### M4 — Polish and distribution
+
+**M4.1 — Compressed personal build (complete).**
+- [x] `tools/publish.ps1 -Compress` passes `EnableCompressionInSingleFile=true`
+      only when asked, so release packaging stays uncompressed unless requested.
+      The same sources went from 156,539,926 bytes (149.3 MiB) to 69,864,529
+      bytes (66.6 MiB) — a 55% smaller exe for daily local use.
+- [x] The compressed exe was copied alone into an empty folder, started in
+      1.40–1.43 s against 1.20–1.29 s uncompressed, and rendered real catalog text
+      instead of keys. Its settled working set was 246–252 MB against 120–128 MB,
+      so the release-shape decision keeps weighing RAM against disk.
+
 - [ ] Portable self-contained Windows build (consider x64 and ARM64 if practical).
 - [ ] **Shrink the self-contained release.** The current single-file exe is ~156 MB,
       which is too big to hand out casually. Set a size budget, measure every publish,

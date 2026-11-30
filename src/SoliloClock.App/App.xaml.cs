@@ -79,6 +79,7 @@ public partial class App : Application
 
         _trayIcon = new TrayIconService(_viewModel, _window);
         _trayIcon.SettingsRequested += OnSettingsRequested;
+        _window.SettingsRequested += OnSettingsRequested;
 
         _window.Show();
         _viewModel.Start();

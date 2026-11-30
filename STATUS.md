@@ -1,7 +1,7 @@
 # STATUS — SoliloClock
 
 **Last updated:** 2026-11-30
-**Stage:** M0, M1 and the original M2 plan are complete: seventeen locales (M2.1–M2.6), each with a UI catalog, 100 phrases and its own time grammar. **M2.7 worldwide expansion is complete: every language Windows itself can speak now ships. Wave 1 added Danish (`da-DK`), Swedish (`sv-SE`), Norwegian Bokmål (`nb-NO`) and Czech (`cs-CZ`); wave 2 added Turkish (`tr-TR`), Hungarian (`hu-HU`), Romanian (`ro-RO`), Croatian (`hr-HR`), Bulgarian (`bg-BG`), Slovak (`sk-SK`) and Finnish (`fi-FI`); waves 3–4 added Slovenian (`sl-SI`), Catalan (`ca-ES`), Hebrew (`he-IL`), Indonesian (`id-ID`), Malay (`ms-MY`), Thai (`th-TH`), Vietnamese (`vi-VN`) and Tamil (`ta-IN`) — 36 locales shipped, none of the Windows-voice languages left.** Twenty-six machine-drafted packs carry the draft marker, the tray menu and close-to-tray dialog mirror for right-to-left Arabic and Hebrew. **M3 is complete:** M3.1 (Settings dialog), M3.2 (quiet hours and opt-in break reminders) and M3.3 (category filters, rare-line pacing, chime, caption animation and the Ctrl+Alt+S hotkey). M4 and M5 remain.
+**Stage:** M0, M1 and the original M2 plan are complete: seventeen locales (M2.1–M2.6), each with a UI catalog, 100 phrases and its own time grammar. **M2.7 worldwide expansion is complete: every language Windows itself can speak now ships. Wave 1 added Danish (`da-DK`), Swedish (`sv-SE`), Norwegian Bokmål (`nb-NO`) and Czech (`cs-CZ`); wave 2 added Turkish (`tr-TR`), Hungarian (`hu-HU`), Romanian (`ro-RO`), Croatian (`hr-HR`), Bulgarian (`bg-BG`), Slovak (`sk-SK`) and Finnish (`fi-FI`); waves 3–4 added Slovenian (`sl-SI`), Catalan (`ca-ES`), Hebrew (`he-IL`), Indonesian (`id-ID`), Malay (`ms-MY`), Thai (`th-TH`), Vietnamese (`vi-VN`) and Tamil (`ta-IN`) — 36 locales shipped, none of the Windows-voice languages left.** Twenty-six machine-drafted packs carry the draft marker, the tray menu and close-to-tray dialog mirror for right-to-left Arabic and Hebrew. **M3 is complete:** M3.1 (Settings dialog), M3.2 (quiet hours and opt-in break reminders) and M3.3 (category filters, rare-line pacing, chime, caption animation and the Ctrl+Alt+S hotkey). M4.1 adds an opt-in compressed single-file build for local testing; the rest of M4 and M5 remain.
 **Name:** SoliloClock.
 
 ## Verification in this run
@@ -13,6 +13,9 @@
 | Release executable startup | Process stayed alive through a 7-second smoke check; no leftover process |
 | Catalog deployment | All 36 UI catalogs and all 36 phrase catalogs present in the build output (the seventeen original locales plus the nineteen M2.7 additions from `da-DK` to `ta-IN`) |
 | Single-exe packaging (2026-11-30) | The published 156 MB exe was copied alone into an empty folder (no `Resources` beside it), launched, and its window read through UI Automation: brand, tooltips, interval heading, **Speak now**, theme name, **I'm feeling lucky**, opacity label, status and footer all showed translated text, not keys |
+| Compressed single-file build (2026-11-30) | `tools/publish.ps1 -Compress` produced a 69,864,529-byte (66.6 MiB) exe from the same sources, down 55% from 156,539,926 bytes (149.3 MiB). Copied alone into an empty folder it started and its UI Automation tree showed real catalog text (`SOLILOCLOCK`, `Speak now`, `I'm feeling lucky`, status) instead of keys; no key-like strings were present |
+| Settings entry point | The new title-bar gear appears in UI Automation as a `Settings` button; invoking it opened the real `Settings` window with localized text (24-hour clock, Joke rate, Tone, Family-friendly). The tray path still raises the same request through the same handler |
+| Compressed build cost | Window appeared after 1.40–1.43 s (uncompressed 1.20–1.29 s in the same session), but the settled working set was 246–252 MB against 120–128 MB; the RAM cost is recorded rather than hidden |
 | Embedded catalogs | `SoliloClock.Resources.Phrases.en-GB.json` and `SoliloClock.Resources.Localization.en-GB.json` are manifest resources in `SoliloClock.dll`; both loaders fall back to them only when the loose JSON is absent, so files beside the exe still override |
 | Joke pacing | `AppSettings.DefaultJokePercent` is 10, the selector's history is 50 phrases, and a saved file without a `Version` migrates an untouched 25 to 10 once; `FeelingLucky_AddsAPhraseEvenWhenTheJokeRateIsZero` covers the on-demand path |
 | M2.7 wave 1 | Danish, Swedish, Norwegian and Czech each ship a complete UI catalog, 100-phrase pack and grammar; phrasing cases, regional inheritance (`sv-FI`, `cs-SK`, `da`, `nb`) and all 1,440 minutes pass |
@@ -305,6 +308,20 @@ taken.
 - [x] Ten new catalog keys bring every catalog to 106. Group mapping, rare pacing,
       normalization and view-model toggles are unit-tested.
 
+## Completed — M4.1 compressed personal build (2026-11-30)
+
+- [x] **`tools/publish.ps1 -Compress`** passes `EnableCompressionInSingleFile=true`
+      only when explicitly requested, so every other publish and any later release
+      packaging stays uncompressed. The same sources shrink from 149.3 MiB to
+      66.6 MiB (156,539,926 → 69,864,529 bytes) for daily local use.
+- [x] The compressed exe was copied alone into an empty folder and started in
+      ~1.4 s (uncompressed ~1.2 s); embedded UI and phrase catalogs still loaded
+      and rendered real text. Working set settled at ~250 MB against ~125 MB, so
+      compression is a testing/portable convenience, not yet the release default.
+- [x] The settings dialog gained a title-bar gear, because the only entry point
+      was the tray's **Options → Settings…** submenu. It raises the same request the
+      tray uses, so both paths open one dialog with one behaviour.
+
 ## Language behaviour
 
 | Setting | `null` / `auto` | explicit tag |
@@ -375,9 +392,12 @@ what the user then sees and hears.
   the rendered dialog.
 - RTL, CJK, Devanagari shaping, high-contrast, screen-reader output and multi-monitor
   behavior remain visually unverified.
-- The self-contained single-file release is ~156 MB and has had no compression or
-  trimming work yet; size reduction is an M4 item (framework-dependent builds are
-  already much smaller).
+- The default self-contained single-file release is still ~156 MB of disk.
+  `-Compress` yields a ~67 MiB exe, but its measured working set is ~250 MB against
+  ~125 MB uncompressed, so the rest of M4 still has to choose the release shape.
+  Trimming stays off: WPF and reflection-based `System.Speech` are unsafe to trim,
+  and `InvariantGlobalization` would break the 36 cultures. Framework-dependent
+  builds remain the genuinely small option.
 - No diagnostics page or rotating log file yet.
 
 ## Next actionable steps
@@ -389,5 +409,6 @@ what the user then sees and hears.
 3. **Visual verification** of the Arabic and Hebrew RTL window/tray, CJK, Thai,
    Devanagari and Tamil line breaking and font fallback, plus one audible announcement
    per language on a machine with the voice.
-4. M4: shrink the self-contained release and add the voice-character pass.
+4. M4 (remaining): choose the release size/shape on measured evidence and add the
+   voice-character pass.
 5. M5: package the app as MSIX and add Microsoft Store publishing scripts (next).

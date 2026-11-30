@@ -28,6 +28,9 @@ public partial class MainWindow : Window
         IsVisibleChanged += (_, _) => (DataContext as MainViewModel)?.SetWindowVisible(IsVisible);
     }
 
+    /// <summary>Raised by the title-bar gear so the app can open the same settings dialog as the tray.</summary>
+    public event EventHandler? SettingsRequested;
+
     public void ShowFromTray()
     {
         if (WindowState == WindowState.Minimized)
@@ -187,6 +190,9 @@ public partial class MainWindow : Window
     }
 
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
+
+    private void Settings_Click(object sender, RoutedEventArgs e) =>
+        SettingsRequested?.Invoke(this, EventArgs.Empty);
 
     protected override void OnClosing(CancelEventArgs e)
     {

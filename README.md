@@ -94,6 +94,7 @@ or use the helper scripts:
 ```powershell
 pwsh tools/build.ps1          # builds Release, then runs the tests
 pwsh tools/publish.ps1        # self-contained win-x64 single file in artifacts/
+pwsh tools/publish.ps1 -Compress         # ~67 MiB packed exe, for local testing
 pwsh tools/publish.ps1 -FrameworkDependent
 ```
 
@@ -108,8 +109,11 @@ The publish script produces `artifacts/<runtime>/SoliloClock.exe`. The UI string
 and phrase catalogs are embedded in the assembly, so this exe works when copied on
 its own; the `Resources` folder beside it only exists so a translation can be
 edited without a rebuild (loose files win over the embedded copy). A self-contained build needs the matching runtime pack to be downloadable the
-first time. It is also large (~156 MB single file); a framework-dependent build is
-much smaller, and size reduction/compression is planned for M4.
+first time. It is large (~156 MB single file). `-Compress` packs the assemblies and
+produces a ~67 MiB (70 MB) exe that starts in about 1.4 s instead of 1.2 s; in the
+same session its working set settled around 250 MB against 125 MB uncompressed, so
+compression is offered for local testing rather than made the release default. A
+framework-dependent build is much smaller still.
 
 ## Using SoliloClock
 
@@ -130,8 +134,9 @@ much smaller, and size reduction/compression is planned for M4.
 - The theme chip cycles all five themes; the tray menu also lists them. In the
   **Transparent** theme an opacity slider appears. **Always on top** is the pin
   button (also in tray Options).
-- **Settings…** in tray Options opens a scrollable dialog for the 24-hour clock,
-  natural time, joke rate, tone, family-friendly mode, speech rate/volume, phrase
+- **Settings** open from the gear in the window's title bar or from tray
+  **Options → Settings…**. The scrollable dialog covers the 24-hour clock, natural
+  time, joke rate, tone, family-friendly mode, speech rate/volume, phrase
   categories, chime, quiet hours, break reminders and the hotkey. Changes apply
   immediately and are saved automatically.
 - **Announcement content** switches turn off whole phrase groups (computer/work,

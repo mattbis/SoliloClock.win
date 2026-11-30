@@ -1,6 +1,7 @@
 param(
     [string]$Runtime = 'win-x64',
-    [switch]$FrameworkDependent
+    [switch]$FrameworkDependent,
+    [switch]$Compress
 )
 
 Set-StrictMode -Version Latest
@@ -16,9 +17,17 @@ $arguments = @(
     '-r', $Runtime,
     '--self-contained', $(if ($FrameworkDependent) { 'false' } else { 'true' }),
     '-p:PublishSingleFile=true',
-    '-p:IncludeNativeLibrariesForSelfExtract=true',
-    '-o', $output
+    '-p:IncludeNativeLibrariesForSelfExtract=true'
 )
+
+if ($Compress) {
+    # Opt-in for personal/testing builds: packing the assemblies makes the exe much
+    # smaller, at the cost of a little first-start unpacking. Release packaging
+    # stays uncompressed unless this switch is passed explicitly.
+    $arguments += '-p:EnableCompressionInSingleFile=true'
+}
+
+$arguments += @('-o', $output)
 
 Write-Host "Publishing SoliloClock to $output ..."
 dotnet @arguments

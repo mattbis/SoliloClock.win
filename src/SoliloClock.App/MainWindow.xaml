@@ -62,6 +62,14 @@
                    VerticalAlignment="Center" />
         <StackPanel Grid.Column="1" Orientation="Horizontal">
           <Button Style="{StaticResource WindowButtonStyle}"
+                  Click="Settings_Click"
+                  ToolTip="{Binding Strings.SettingsTitle}"
+                  AutomationProperties.Name="{Binding Strings.SettingsTitle}">
+            <TextBlock FontFamily="Segoe MDL2 Assets"
+                       FontSize="13"
+                       Text="&#xE713;" />
+          </Button>
+          <Button Style="{StaticResource WindowButtonStyle}"
                   Content="—"
                   Click="Minimize_Click"
                   ToolTip="{Binding Strings.HideToTray}"
