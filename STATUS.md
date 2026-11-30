@@ -251,9 +251,9 @@ taken.
       voices*, and a pinned voice that cannot speak it gets a *Cannot speak <language>*
       label. Three `tray.voice*` keys were added to all 36 catalogs (75 keys each).
 - [x] **I'm feeling lucky** button under the Speak now row: speaks the time and always
-      adds a phrase, regardless of the scheduled joke rate. Added as
-      `action.feelingLucky` to all 36 UI catalogs (`LocalizationKeys` completeness test
-      still passes).
+      adds a phrase, regardless of the scheduled joke rate; **Speak now** was changed to
+      speak only the time. Added as `action.feelingLucky` to all 36 UI catalogs
+      (`LocalizationKeys` completeness test still passes).
 - [x] **Jokes are paced, not removed.** Default rate lowered from 25% to 10% so the
       100-line catalog lasts much longer, the no-repeat window widened from 20 to 50,
       and saved settings that still hold the old 25% default migrate once (an

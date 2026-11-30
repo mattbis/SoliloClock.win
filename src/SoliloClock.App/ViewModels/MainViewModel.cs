@@ -411,20 +411,23 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         Status = IntervalStatusText();
     }
 
-    /// <summary>Speaks immediately, even when scheduled announcements are muted.</summary>
-    public void SpeakNow() => Speak(alwaysIncludePhrase: false);
+    /// <summary>
+    /// Speaks the time immediately, even when scheduled announcements are muted, and
+    /// never adds a phrase: phrases belong to **I'm feeling lucky** and the cadence.
+    /// </summary>
+    public void SpeakNow() => Speak(includePhrase: false);
 
     /// <summary>
     /// Speaks the time with a phrase regardless of the scheduled joke rate, so one
     /// can be heard on demand instead of waiting for the cadence.
     /// </summary>
-    public void SpeakFeelingLucky() => Speak(alwaysIncludePhrase: true);
+    public void SpeakFeelingLucky() => Speak(includePhrase: true);
 
-    private void Speak(bool alwaysIncludePhrase)
+    private void Speak(bool includePhrase)
     {
         var local = DateTime.Now;
         var timeText = _formatter.Formatter.Format(local, new TimeFormatOptions(_settings.UseNaturalTime, _settings.Use24Hour));
-        var joke = TrySelectJoke(local, alwaysIncludePhrase);
+        var joke = includePhrase ? TrySelectJoke(local, alwaysInclude: true) : null;
         var utterance = joke is null ? timeText : $"{timeText} {joke}";
 
         Caption = utterance;

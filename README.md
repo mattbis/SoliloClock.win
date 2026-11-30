@@ -121,8 +121,7 @@ build needs the matching runtime pack to be downloadable the first time.
   boundary missed by more than 90 seconds is dropped, not replayed.
 - **Mute** silences scheduled announcements only. The clock keeps animating, and
   **Speak now** is always explicit and still speaks.
-- **Speak now** speaks the current time immediately and may include a line from
-  the phrase catalog, per the joke rate.
+- **Speak now** speaks only the current time, immediately, and never adds a phrase.
 - **I'm feeling lucky** speaks the time and always adds a phrase, so a line can be
   heard on demand without waiting for the next scheduled joke.
 - **Close** hides the window to the tray and explains this the first time.

@@ -177,7 +177,7 @@ public sealed class LiveLanguageSwitchingTests : IDisposable
     }
 
     [Fact]
-    public void FeelingLucky_AddsAPhraseEvenWhenTheJokeRateIsZero()
+    public void SpeakNow_IsTimeOnly_WhileFeelingLuckyAddsAPhrase()
     {
         var phraseDirectory = Path.Combine(_directory, "Phrases");
         Directory.CreateDirectory(phraseDirectory);
@@ -189,7 +189,8 @@ public sealed class LiveLanguageSwitchingTests : IDisposable
 
         var catalog = PhraseCatalog.Load(phraseDirectory, "en-GB");
         var speech = new FakeSpeechEngine();
-        var settings = new AppSettings { JokePercent = 0 };
+        // Even at a 100% joke rate, Speak now must stay time-only.
+        var settings = new AppSettings { JokePercent = 100 };
         using var viewModel = new MainViewModel(
             new SettingsService(_directory),
             settings,

@@ -29,7 +29,7 @@ A compact, attractive, resizable window with:
 
 1. Large **animated analog clock** with smooth second hand, precise minute/hour hands and optional digital time beneath.
 2. Exactly **four prominent interval buttons:** `15` · `30` · `45` · `60` (minutes). Single selection; clear active state.
-3. A large **mute/unmute** toggle and a **Speak Now** button (small icons are acceptable).
+3. A large **mute/unmute** toggle, a **Speak Now** button that speaks only the time, and an **I'm feeling lucky** button that always adds a phrase (small icons are acceptable).
 4. Small theme and settings controls; no giant settings panel on the main view.
 5. A rotating **caption** displaying the last spoken phrase, optionally fading in/out.
 6. Close-to-tray behavior with a clear Exit command in the tray menu; explain this on first close.
@@ -168,7 +168,7 @@ Use a **local catalog of short original lines** with categories, weights, contex
 - Avoid false claims like "you've been typing for three hours" unless a measured metric supports it.
 - Content tone presets: **Polite**, **Cheeky**, **Unhinged**. Default Cheeky. All language packs should work with these tags.
 - Provide a **Family-friendly** content filter and an option to disable particular categories.
-- **I'm feeling lucky** button: speaks the time and always adds a phrase, regardless of the scheduled joke rate.
+- **I'm feeling lucky** button: speaks the time and always adds a phrase, regardless of the scheduled joke rate. **Speak Now** stays time-only.
 
 ## 8. Computer-usage reminders
 
