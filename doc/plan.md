@@ -628,7 +628,7 @@ which languages lack a compatible voice.
       download, slightly slower first start), dropping `IncludeNativeLibrariesForSelfExtract`
       if its loose-native alternative is acceptable, and `PublishReadyToRun=false` (ReadyToRun
       inflates size for startup speed). Keep a framework-dependent build (~a few MB) as the
-      default for an installer and offer self-contained portable as the opt-in \u2014 document
+      default for an installer and offer self-contained portable as the opt-in — document
       both sizes in the README and STATUS.
 - [ ] **Do not trim.** `PublishTrimmed` is unsupported/unsafe for WPF and reflection-based
       `System.Speech`; a trimmed build may lose catalogs or fail to start. Record the reason
