@@ -70,6 +70,21 @@ public sealed class AppSettings
 
     public int SpeechVolume { get; set; } = 100;
 
+    /// <summary>Silence scheduled speech inside the quiet-hours window.</summary>
+    public bool QuietHoursEnabled { get; set; }
+
+    /// <summary>Start of quiet hours as minutes after midnight, snapped to 30.</summary>
+    public int QuietStartMinutes { get; set; } = 22 * 60;
+
+    /// <summary>End of quiet hours as minutes after midnight, snapped to 30.</summary>
+    public int QuietEndMinutes { get; set; } = 7 * 60;
+
+    /// <summary>Opt-in break reminders during a continuous app session.</summary>
+    public bool BreakRemindersEnabled { get; set; }
+
+    /// <summary>Minutes between break reminders while the app stays open.</summary>
+    public int BreakReminderMinutes { get; set; } = 90;
+
     public bool CloseToTrayExplained { get; set; }
 
     public DateTimeOffset? LastSpokenAt { get; set; }

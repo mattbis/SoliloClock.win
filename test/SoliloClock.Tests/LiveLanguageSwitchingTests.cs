@@ -210,6 +210,28 @@ public sealed class LiveLanguageSwitchingTests : IDisposable
     }
 
     [Fact]
+    public void QuietHoursProperties_ReportTheCurrentWindowAndFormatLabels()
+    {
+        // A 00:00–23:30 window is quiet at any time the fake clock reports.
+        _viewModel.QuietStartMinutes = 0;
+        _viewModel.QuietEndMinutes = 23 * 60 + 30;
+        _viewModel.QuietHoursEnabled = true;
+
+        Assert.True(_viewModel.IsQuietNow);
+        Assert.False(string.IsNullOrWhiteSpace(_viewModel.QuietStartLabel));
+        Assert.False(string.IsNullOrWhiteSpace(_viewModel.QuietEndLabel));
+        Assert.False(string.IsNullOrWhiteSpace(_viewModel.BreakEvery30));
+
+        _viewModel.QuietHoursEnabled = false;
+        Assert.False(_viewModel.IsQuietNow);
+
+        _viewModel.BreakReminderMinutes = 45;
+        Assert.Equal(BreakReminderIntervals.DefaultMinutes, _viewModel.BreakReminderMinutes);
+        _viewModel.BreakReminderMinutes = 60;
+        Assert.Equal(60, _viewModel.BreakReminderMinutes);
+    }
+
+    [Fact]
     public void SettingsProperties_ApplyLiveAndClampToSupportedValues()
     {
         _viewModel.Use24Hour = true;

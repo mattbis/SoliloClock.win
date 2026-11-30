@@ -624,9 +624,13 @@ which languages lack a compatible voice.
       changes live, saves through the existing debounced settings writer, and stays
       out of the main window. All 36 catalogs carry the thirteen new keys.
 
-**M3.2 — Quiet hours and reminders (next).**
-- [ ] Opt-in usage/break reminders, measured session activity and cooldowns.
-- [ ] Quiet hours, category filters, rare easter eggs and optional chimes.
+**M3.2 — Quiet hours and reminders (complete).**
+- [x] Opt-in break reminders during a continuous session, with a 30/60/90/120-minute
+      interval and a cool-down between reminders; mute and quiet hours silence them.
+- [x] Quiet hours with a half-hour start/end window that may cross midnight. Scheduled
+      announcements and reminders are skipped inside the window; explicit **Speak now**
+      and **I'm feeling lucky** still work.
+- [ ] Category filters, rare easter eggs and optional chimes.
 - [ ] Speech bubble animation, reduced motion, optional hotkey.
 
 ### M4 — Polish and distribution

@@ -156,6 +156,14 @@ public sealed class SettingsService
         settings.SpeechRate = Math.Clamp(settings.SpeechRate, -10, 10);
         settings.SpeechVolume = Math.Clamp(settings.SpeechVolume, 0, 100);
 
+        settings.QuietStartMinutes = QuietHours.SnapToHalfHour(settings.QuietStartMinutes);
+        settings.QuietEndMinutes = QuietHours.SnapToHalfHour(settings.QuietEndMinutes);
+
+        if (!BreakReminderIntervals.IsSupported(settings.BreakReminderMinutes))
+        {
+            settings.BreakReminderMinutes = BreakReminderIntervals.DefaultMinutes;
+        }
+
         settings.UiLanguage = NormalizeLanguageSetting(settings.UiLanguage);
         settings.SpeechLanguage = NormalizeLanguageSetting(settings.SpeechLanguage);
 

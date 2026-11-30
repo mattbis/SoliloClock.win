@@ -40,6 +40,12 @@ public sealed class UiStrings
         FamilyFriendly = text[LocalizationKeys.SettingsFamilyFriendly];
         SpeechRate = text[LocalizationKeys.SettingsSpeechRate];
         SpeechVolume = text[LocalizationKeys.SettingsSpeechVolume];
+        QuietHours = text[LocalizationKeys.SettingsQuietHours];
+        QuietHoursEnabled = text[LocalizationKeys.SettingsQuietHoursEnabled];
+        QuietFrom = text[LocalizationKeys.SettingsQuietFrom];
+        QuietUntil = text[LocalizationKeys.SettingsQuietUntil];
+        BreakReminders = text[LocalizationKeys.SettingsBreakReminders];
+        BreakRemindersEnabled = text[LocalizationKeys.SettingsBreakRemindersEnabled];
         SettingsClose = text[LocalizationKeys.SettingsClose];
         TestVoice = text[LocalizationKeys.TrayTestVoice];
     }
@@ -101,6 +107,18 @@ public sealed class UiStrings
     public string SpeechRate { get; }
 
     public string SpeechVolume { get; }
+
+    public string QuietHours { get; }
+
+    public string QuietHoursEnabled { get; }
+
+    public string QuietFrom { get; }
+
+    public string QuietUntil { get; }
+
+    public string BreakReminders { get; }
+
+    public string BreakRemindersEnabled { get; }
 
     public string SettingsClose { get; }
 

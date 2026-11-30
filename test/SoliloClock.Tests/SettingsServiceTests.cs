@@ -124,6 +124,9 @@ public sealed class SettingsServiceTests : IDisposable
             WindowOpacity = 9,
             SpeechRate = 99,
             SpeechVolume = -5,
+            QuietStartMinutes = 22 * 60 + 10,
+            QuietEndMinutes = 25 * 60,
+            BreakReminderMinutes = 45,
         };
 
         var normalized = SettingsService.Normalize(settings);
@@ -135,6 +138,9 @@ public sealed class SettingsServiceTests : IDisposable
         Assert.Equal(1.0, normalized.WindowOpacity, 3);
         Assert.Equal(10, normalized.SpeechRate);
         Assert.Equal(0, normalized.SpeechVolume);
+        Assert.Equal(22 * 60, normalized.QuietStartMinutes);
+        Assert.Equal(23 * 60 + 30, normalized.QuietEndMinutes);
+        Assert.Equal(BreakReminderIntervals.DefaultMinutes, normalized.BreakReminderMinutes);
     }
 
     [Fact]

@@ -92,7 +92,16 @@ public static class LocalizationKeys
     public const string SettingsFamilyFriendly = "settings.familyFriendly";
     public const string SettingsSpeechRate = "settings.speechRate";
     public const string SettingsSpeechVolume = "settings.speechVolume";
+    public const string SettingsQuietHours = "settings.quietHours";
+    public const string SettingsQuietHoursEnabled = "settings.quietHoursEnabled";
+    public const string SettingsQuietFrom = "settings.quietFrom";
+    public const string SettingsQuietUntil = "settings.quietUntil";
+    public const string SettingsBreakReminders = "settings.breakReminders";
+    public const string SettingsBreakRemindersEnabled = "settings.breakRemindersEnabled";
+    public const string SettingsBreakEvery = "settings.breakEvery";
     public const string SettingsClose = "settings.close";
+
+    public const string StatusQuietHours = "status.quietHours";
 
     public const string CloseToTrayMessage = "closeToTray.message";
     public const string VoiceTestSample = "voice.testSample";

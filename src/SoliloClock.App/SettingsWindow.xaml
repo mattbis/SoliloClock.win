@@ -7,7 +7,7 @@
         FlowDirection="{Binding FlowDirection}"
         Width="420"
         SizeToContent="Height"
-        MaxHeight="720"
+        MaxHeight="800"
         WindowStartupLocation="CenterOwner"
         ShowInTaskbar="False">
 
@@ -46,7 +46,8 @@
 
       <ScrollViewer Grid.Row="1"
                     VerticalScrollBarVisibility="Auto"
-                    HorizontalScrollBarVisibility="Disabled">
+                    HorizontalScrollBarVisibility="Disabled"
+                    HorizontalContentAlignment="Stretch">
         <StackPanel Margin="2,0,2,0">
 
           <CheckBox Content="{Binding Strings.TwentyFourHour}"
@@ -194,6 +195,102 @@
                   LargeChange="10"
                   Value="{Binding SpeechVolume, Mode=TwoWay}"
                   AutomationProperties.Name="{Binding Strings.SpeechVolume}" />
+
+          <TextBlock Text="{Binding Strings.QuietHours}"
+                     FontSize="10"
+                     FontWeight="SemiBold"
+                     Margin="0,16,0,6"
+                     Foreground="{DynamicResource TextSecondaryBrush}" />
+          <CheckBox Content="{Binding Strings.QuietHoursEnabled}"
+                    IsChecked="{Binding QuietHoursEnabled, Mode=TwoWay}"
+                    FontSize="12"
+                    Foreground="{DynamicResource TextPrimaryBrush}" />
+
+          <Grid Margin="0,10,0,2">
+            <TextBlock Text="{Binding Strings.QuietFrom}"
+                       FontSize="10"
+                       Foreground="{DynamicResource TextSecondaryBrush}" />
+            <TextBlock Text="{Binding QuietStartLabel}"
+                       FontSize="10"
+                       HorizontalAlignment="Right"
+                       Foreground="{DynamicResource TextSecondaryBrush}" />
+          </Grid>
+          <Slider Style="{StaticResource OpacitySliderStyle}"
+                  Minimum="0"
+                  Maximum="1410"
+                  TickFrequency="30"
+                  IsSnapToTickEnabled="True"
+                  SmallChange="30"
+                  LargeChange="120"
+                  Value="{Binding QuietStartMinutes, Mode=TwoWay}"
+                  AutomationProperties.Name="{Binding Strings.QuietFrom}" />
+
+          <Grid Margin="0,8,0,2">
+            <TextBlock Text="{Binding Strings.QuietUntil}"
+                       FontSize="10"
+                       Foreground="{DynamicResource TextSecondaryBrush}" />
+            <TextBlock Text="{Binding QuietEndLabel}"
+                       FontSize="10"
+                       HorizontalAlignment="Right"
+                       Foreground="{DynamicResource TextSecondaryBrush}" />
+          </Grid>
+          <Slider Style="{StaticResource OpacitySliderStyle}"
+                  Minimum="0"
+                  Maximum="1410"
+                  TickFrequency="30"
+                  IsSnapToTickEnabled="True"
+                  SmallChange="30"
+                  LargeChange="120"
+                  Value="{Binding QuietEndMinutes, Mode=TwoWay}"
+                  AutomationProperties.Name="{Binding Strings.QuietUntil}" />
+
+          <TextBlock Text="{Binding Strings.BreakReminders}"
+                     FontSize="10"
+                     FontWeight="SemiBold"
+                     Margin="0,16,0,6"
+                     Foreground="{DynamicResource TextSecondaryBrush}" />
+          <CheckBox Content="{Binding Strings.BreakRemindersEnabled}"
+                    IsChecked="{Binding BreakRemindersEnabled, Mode=TwoWay}"
+                    FontSize="12"
+                    Foreground="{DynamicResource TextPrimaryBrush}" />
+          <UniformGrid Columns="2" Margin="0,6,0,0">
+            <RadioButton x:Name="Break30"
+                         Style="{StaticResource IntervalRadioStyle}"
+                         GroupName="BreakInterval"
+                         Tag="30"
+                         Content="{Binding BreakEvery30}"
+                         Height="32"
+                         Margin="2"
+                         FontSize="10"
+                         Checked="BreakInterval_Checked" />
+            <RadioButton x:Name="Break60"
+                         Style="{StaticResource IntervalRadioStyle}"
+                         GroupName="BreakInterval"
+                         Tag="60"
+                         Content="{Binding BreakEvery60}"
+                         Height="32"
+                         Margin="2"
+                         FontSize="10"
+                         Checked="BreakInterval_Checked" />
+            <RadioButton x:Name="Break90"
+                         Style="{StaticResource IntervalRadioStyle}"
+                         GroupName="BreakInterval"
+                         Tag="90"
+                         Content="{Binding BreakEvery90}"
+                         Height="32"
+                         Margin="2"
+                         FontSize="10"
+                         Checked="BreakInterval_Checked" />
+            <RadioButton x:Name="Break120"
+                         Style="{StaticResource IntervalRadioStyle}"
+                         GroupName="BreakInterval"
+                         Tag="120"
+                         Content="{Binding BreakEvery120}"
+                         Height="32"
+                         Margin="2"
+                         FontSize="10"
+                         Checked="BreakInterval_Checked" />
+          </UniformGrid>
 
           <Button Margin="0,14,0,4"
                   Height="36"

@@ -64,9 +64,9 @@ The M0 skeleton and M1 "minimum lovable product" are implemented:
   (`zh-CN` → Simplified, `zh-TW`/`zh-HK` → Traditional), and the tray menu and
   close-to-tray dialog mirror for Arabic and Hebrew.
 
-Not yet implemented: native-speaker review of the drafted packs, quiet hours, usage
-reminders, category filters, diagnostics page, installer (M3.2/M4). Welsh is
-usable but explicitly a draft, not a finished translation.
+Not yet implemented: native-speaker review of the drafted packs, category filters,
+diagnostics page, installer (M3.2/M4). Welsh is usable but explicitly a draft, not
+a finished translation.
 
 ## Requirements
 
@@ -131,8 +131,12 @@ much smaller, and size reduction/compression is planned for M4.
   **Transparent** theme an opacity slider appears. **Always on top** is the pin
   button (also in tray Options).
 - **Settings…** in tray Options opens a small dialog for the 24-hour clock,
-  natural time, joke rate, tone, family-friendly mode and speech rate/volume.
-  Changes apply immediately and are saved automatically.
+  natural time, joke rate, tone, family-friendly mode, speech rate/volume, quiet
+  hours and break reminders. Changes apply immediately and are saved automatically.
+- **Quiet hours** silence scheduled announcements and break reminders inside the
+  chosen window (22:00–07:00 by default). **Speak now** and **I'm feeling lucky**
+  always work. **Break reminders** are opt-in and speak the time plus a break line
+  every 30/60/90/120 minutes while the app stays open.
 - **Reduced motion** is in tray Options. It is also forced on when Windows
   reports animations are disabled. When hidden, the clock stops rendering
   entirely; announcements continue.
@@ -262,8 +266,9 @@ Selection:
 ## Settings
 
 tray **Options → Settings…** edits the common choices: 12/24-hour clock, natural
-or exact time, joke rate, tone, family-friendly mode and speech rate/volume. The
-dialog mirrors for right-to-left languages and applies changes as you make them.
+or exact time, joke rate, tone, family-friendly mode, speech rate/volume, quiet
+hours and opt-in break reminders. The dialog mirrors for right-to-left languages
+and applies changes as you make them.
 
 Values live in `%APPDATA%\SoliloClock\settings.json`, written atomically via a
 temp file and replace. A malformed file is backed up as

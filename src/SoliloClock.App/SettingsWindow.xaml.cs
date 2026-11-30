@@ -38,6 +38,11 @@ public partial class SettingsWindow : Window
             TonePolite.IsChecked = viewModel.ToneIndex == 0;
             ToneCheeky.IsChecked = viewModel.ToneIndex == 1;
             ToneUnhinged.IsChecked = viewModel.ToneIndex == 2;
+
+            Break30.IsChecked = viewModel.BreakReminderMinutes == 30;
+            Break60.IsChecked = viewModel.BreakReminderMinutes == 60;
+            Break90.IsChecked = viewModel.BreakReminderMinutes == 90;
+            Break120.IsChecked = viewModel.BreakReminderMinutes == 120;
         }
         finally
         {
@@ -68,6 +73,19 @@ public partial class SettingsWindow : Window
         if (sender is RadioButton { Tag: string tag } && int.TryParse(tag, out var index))
         {
             viewModel.ToneIndex = index;
+        }
+    }
+
+    private void BreakInterval_Checked(object sender, RoutedEventArgs e)
+    {
+        if (_syncing || ViewModel is not { } viewModel)
+        {
+            return;
+        }
+
+        if (sender is RadioButton { Tag: string tag } && int.TryParse(tag, out var minutes))
+        {
+            viewModel.BreakReminderMinutes = minutes;
         }
     }
 

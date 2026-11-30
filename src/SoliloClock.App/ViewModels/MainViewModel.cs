@@ -36,6 +36,9 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     private readonly DispatcherTimer _announcementTimer;
     private readonly DispatcherTimer _uiTimer;
     private readonly DispatcherTimer _saveTimer;
+    private readonly DispatcherTimer _breakReminderTimer;
+
+    private DateTimeOffset? _nextBreakReminderAt;
 
     private bool _started;
     private bool _disposed;
@@ -96,6 +99,9 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             Interval = TimeSpan.FromMilliseconds(700),
         };
         _saveTimer.Tick += (_, _) => SaveNow();
+
+        _breakReminderTimer = new DispatcherTimer(DispatcherPriority.Background);
+        _breakReminderTimer.Tick += OnBreakReminderTimerTick;
 
         if (_settings.SpeechVoice is not null && !_speech.TrySelectVoice(_settings.SpeechVoice))
         {
@@ -302,6 +308,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
             _settings.Use24Hour = value;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(QuietStartLabel));
+            OnPropertyChanged(nameof(QuietEndLabel));
             DigitalTime = FormatDigital(DateTime.Now);
             UpdateLiveTexts();
             ScheduleSave();
@@ -422,6 +430,139 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         }
     }
 
+    public bool QuietHoursEnabled
+    {
+        get => _settings.QuietHoursEnabled;
+        set
+        {
+            if (_settings.QuietHoursEnabled == value)
+            {
+                return;
+            }
+
+            _settings.QuietHoursEnabled = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(IsQuietNow));
+            ScheduleSave();
+        }
+    }
+
+    /// <summary>Quiet-hours start, snapped to the half hour by the settings service.</summary>
+    public int QuietStartMinutes
+    {
+        get => _settings.QuietStartMinutes;
+        set
+        {
+            var snapped = QuietHours.SnapToHalfHour(value);
+            if (_settings.QuietStartMinutes == snapped)
+            {
+                return;
+            }
+
+            _settings.QuietStartMinutes = snapped;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(QuietStartLabel));
+            OnPropertyChanged(nameof(IsQuietNow));
+            ScheduleSave();
+        }
+    }
+
+    public int QuietEndMinutes
+    {
+        get => _settings.QuietEndMinutes;
+        set
+        {
+            var snapped = QuietHours.SnapToHalfHour(value);
+            if (_settings.QuietEndMinutes == snapped)
+            {
+                return;
+            }
+
+            _settings.QuietEndMinutes = snapped;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(QuietEndLabel));
+            OnPropertyChanged(nameof(IsQuietNow));
+            ScheduleSave();
+        }
+    }
+
+    public string QuietStartLabel => FormatClockMinutes(QuietStartMinutes);
+
+    public string QuietEndLabel => FormatClockMinutes(QuietEndMinutes);
+
+    public bool IsQuietNow
+    {
+        get
+        {
+            if (!_settings.QuietHoursEnabled)
+            {
+                return false;
+            }
+
+            var local = _clock.Now.ToLocalTime();
+            return QuietHours.IsQuiet(
+                (local.Hour * 60) + local.Minute,
+                _settings.QuietStartMinutes,
+                _settings.QuietEndMinutes);
+        }
+    }
+
+    public bool BreakRemindersEnabled
+    {
+        get => _settings.BreakRemindersEnabled;
+        set
+        {
+            if (_settings.BreakRemindersEnabled == value)
+            {
+                return;
+            }
+
+            _settings.BreakRemindersEnabled = value;
+            OnPropertyChanged();
+            ScheduleSave();
+
+            if (value)
+            {
+                ArmBreakReminderTimer(reset: true);
+            }
+            else
+            {
+                _breakReminderTimer.Stop();
+                _nextBreakReminderAt = null;
+            }
+        }
+    }
+
+    /// <summary>Minutes between break reminders; one of 30, 60, 90 or 120.</summary>
+    public int BreakReminderMinutes
+    {
+        get => _settings.BreakReminderMinutes;
+        set
+        {
+            if (!BreakReminderIntervals.IsSupported(value) || _settings.BreakReminderMinutes == value)
+            {
+                return;
+            }
+
+            _settings.BreakReminderMinutes = value;
+            OnPropertyChanged();
+            ScheduleSave();
+
+            if (_settings.BreakRemindersEnabled)
+            {
+                ArmBreakReminderTimer(reset: true);
+            }
+        }
+    }
+
+    public string BreakEvery30 => _text.Format(LocalizationKeys.SettingsBreakEvery, 30);
+
+    public string BreakEvery60 => _text.Format(LocalizationKeys.SettingsBreakEvery, 60);
+
+    public string BreakEvery90 => _text.Format(LocalizationKeys.SettingsBreakEvery, 90);
+
+    public string BreakEvery120 => _text.Format(LocalizationKeys.SettingsBreakEvery, 120);
+
     public bool ShouldExplainClose => !_settings.CloseToTrayExplained;
 
     public IReadOnlyList<VoiceOption> Voices => _speech.Voices;
@@ -487,6 +628,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
         _schedule.Configure(Interval, _settings.Anchor45);
         ArmAnnouncementTimer();
+        ArmBreakReminderTimer(reset: true);
         UpdateLiveTexts();
 
         var startupNotes = BuildLanguageNotes();
@@ -743,6 +885,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         _announcementTimer.Stop();
         _uiTimer.Stop();
         _saveTimer.Stop();
+        _breakReminderTimer.Stop();
 
         SystemEvents.TimeChanged -= OnSystemTimeChanged;
         SystemEvents.PowerModeChanged -= OnPowerModeChanged;
@@ -960,6 +1103,12 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             return;
         }
 
+        if (IsQuietNow)
+        {
+            Status = _text[LocalizationKeys.StatusQuietHours];
+            return;
+        }
+
         var local = TimeZoneInfo.ConvertTime(when, TimeZoneInfo.Local).DateTime;
         var timeText = _formatter.Formatter.Format(local, new TimeFormatOptions(_settings.UseNaturalTime, _settings.Use24Hour));
         var joke = TrySelectJoke(local);
@@ -972,6 +1121,105 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
         _speech.Speak(utterance, CurrentSpeechOptions);
     }
+
+    private void OnBreakReminderTimerTick(object? sender, EventArgs e)
+    {
+        _breakReminderTimer.Stop();
+
+        if (_disposed || !_settings.BreakRemindersEnabled)
+        {
+            return;
+        }
+
+        if (_nextBreakReminderAt is { } due && _clock.Now >= due)
+        {
+            ShowBreakReminder();
+            _nextBreakReminderAt = _clock.Now.AddMinutes(_settings.BreakReminderMinutes);
+        }
+
+        ArmBreakReminderTimer(reset: false);
+    }
+
+    /// <summary>
+    /// A break reminder is scheduled speech, so mute and quiet hours silence it;
+    /// the next one is still queued so it resumes after the window ends.
+    /// </summary>
+    private void ShowBreakReminder()
+    {
+        if (_settings.Muted || IsQuietNow)
+        {
+            return;
+        }
+
+        var local = _clock.Now.ToLocalTime().DateTime;
+        var timeText = _formatter.Formatter.Format(
+            local,
+            new TimeFormatOptions(_settings.UseNaturalTime, _settings.Use24Hour));
+        var phrase = TrySelectBreakPhrase(local);
+        var utterance = phrase is null ? timeText : $"{timeText} {phrase}";
+
+        Caption = utterance;
+        Status = _text.Format(LocalizationKeys.StatusSpokenAt, local.ToString("HH:mm", _text.Culture));
+        _settings.LastSpokenAt = _clock.Now;
+        ScheduleSave();
+
+        _speech.Speak(utterance, CurrentSpeechOptions);
+    }
+
+    private string? TrySelectBreakPhrase(DateTime localNow)
+    {
+        if (!ContentTones.TryParse(_settings.Tone, out var tone))
+        {
+            tone = ContentTone.Cheeky;
+        }
+
+        var sessionMinutes = (int)Math.Max(0, (_clock.Now - _startedAt).TotalMinutes);
+        var request = new PhraseRequest(
+            tone,
+            _settings.FamilyFriendly,
+            new HashSet<PhraseCategory> { PhraseCategory.Break },
+            localNow,
+            sessionMinutes);
+
+        return _selector.Select(request)?.Text;
+    }
+
+    private void ArmBreakReminderTimer(bool reset)
+    {
+        _breakReminderTimer.Stop();
+
+        if (!_started || _disposed || !_settings.BreakRemindersEnabled)
+        {
+            _nextBreakReminderAt = null;
+            return;
+        }
+
+        if (reset || _nextBreakReminderAt is null)
+        {
+            _nextBreakReminderAt = _clock.Now.AddMinutes(_settings.BreakReminderMinutes);
+        }
+
+        var delay = _nextBreakReminderAt.Value - _clock.Now;
+        if (delay < TimeSpan.FromMilliseconds(300))
+        {
+            delay = TimeSpan.FromMilliseconds(300);
+        }
+
+        // Like the announcement timer, re-check at least hourly so sleep and
+        // clock changes are noticed without a long single-shot wait.
+        if (delay > TimeSpan.FromMinutes(61))
+        {
+            delay = TimeSpan.FromMinutes(61);
+        }
+
+        _breakReminderTimer.Interval = delay;
+        _breakReminderTimer.Start();
+    }
+
+    private string FormatClockMinutes(int minutes) =>
+        (DateTime.Today.AddMinutes(minutes)).ToString(
+            _settings.Use24Hour ? "HH:mm" : "h:mm tt",
+            _text.Culture);
 
     private string? TrySelectJoke(DateTime localNow, bool alwaysInclude = false)
     {
