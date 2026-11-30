@@ -71,6 +71,14 @@ public static class LocalizationKeys
     public const string TrayVoiceGroupOther = "tray.voiceGroupOther";
     public const string TrayVoiceIncompatible = "tray.voiceIncompatible";
     public const string TrayTestVoice = "tray.testVoice";
+    public const string VoiceCharacter = "tray.voiceCharacter";
+    public const string VoiceCharacterNormal = "voice.character.normal";
+    public const string VoiceCharacterBrisk = "voice.character.brisk";
+    public const string VoiceCharacterSlow = "voice.character.slow";
+    public const string VoiceCharacterVerySlow = "voice.character.verySlow";
+    public const string VoiceCharacterGlacialRobot = "voice.character.glacialRobot";
+    public const string VoiceCharacterExcitedAnnouncer = "voice.character.excitedAnnouncer";
+    public const string VoiceCharacterSleepy = "voice.character.sleepy";
     public const string TrayNoVoiceForLanguage = "tray.noVoiceForLanguage";
     public const string TrayShow = "tray.show";
     public const string TrayExit = "tray.exit";

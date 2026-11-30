@@ -162,6 +162,7 @@ public sealed class TrayIconService : IDisposable
         options.DropDownItems.Add(BuildLanguageMenu(text));
         options.DropDownItems.Add(BuildAnnounceInMenu(text));
         options.DropDownItems.Add(BuildVoiceMenu(text));
+        options.DropDownItems.Add(BuildVoiceCharacterMenu(text));
 
         var reducedMotion = new ToolStripMenuItem(text[LocalizationKeys.TrayReducedMotion])
         {
@@ -348,6 +349,36 @@ public sealed class TrayIconService : IDisposable
         }
 
         return voice;
+    }
+
+    /// <summary>
+    /// Delivery presets: the installed voice decides who speaks, these decide
+    /// how. Test voice speaks with whichever preset is checked.
+    /// </summary>
+    private ToolStripMenuItem BuildVoiceCharacterMenu(UiText text)
+    {
+        var character = new ToolStripMenuItem(text[LocalizationKeys.VoiceCharacter]);
+
+        foreach (var preset in VoiceCharacters.All)
+        {
+            var item = new ToolStripMenuItem(text[preset.NameKey])
+            {
+                Checked = string.Equals(
+                    preset.Id,
+                    _viewModel.VoiceCharacterId,
+                    StringComparison.OrdinalIgnoreCase),
+            };
+            item.Click += (_, _) => _viewModel.SetVoiceCharacter(preset.Id);
+            character.DropDownItems.Add(item);
+        }
+
+        character.DropDownItems.Add(new ToolStripSeparator());
+
+        var test = new ToolStripMenuItem(text[LocalizationKeys.TrayTestVoice]);
+        test.Click += (_, _) => _viewModel.TestVoice();
+        character.DropDownItems.Add(test);
+
+        return character;
     }
 
     private void AddVoiceItems(

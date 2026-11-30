@@ -57,6 +57,14 @@ public sealed class UiStrings
         BreakRemindersEnabled = text[LocalizationKeys.SettingsBreakRemindersEnabled];
         SettingsClose = text[LocalizationKeys.SettingsClose];
         TestVoice = text[LocalizationKeys.TrayTestVoice];
+        VoiceCharacter = text[LocalizationKeys.VoiceCharacter];
+        CharacterNormal = text[LocalizationKeys.VoiceCharacterNormal];
+        CharacterBrisk = text[LocalizationKeys.VoiceCharacterBrisk];
+        CharacterSlow = text[LocalizationKeys.VoiceCharacterSlow];
+        CharacterVerySlow = text[LocalizationKeys.VoiceCharacterVerySlow];
+        CharacterGlacialRobot = text[LocalizationKeys.VoiceCharacterGlacialRobot];
+        CharacterExcitedAnnouncer = text[LocalizationKeys.VoiceCharacterExcitedAnnouncer];
+        CharacterSleepy = text[LocalizationKeys.VoiceCharacterSleepy];
     }
 
     public string AppName { get; }
@@ -150,4 +158,20 @@ public sealed class UiStrings
     public string SettingsClose { get; }
 
     public string TestVoice { get; }
+
+    public string VoiceCharacter { get; }
+
+    public string CharacterNormal { get; }
+
+    public string CharacterBrisk { get; }
+
+    public string CharacterSlow { get; }
+
+    public string CharacterVerySlow { get; }
+
+    public string CharacterGlacialRobot { get; }
+
+    public string CharacterExcitedAnnouncer { get; }
+
+    public string CharacterSleepy { get; }
 }

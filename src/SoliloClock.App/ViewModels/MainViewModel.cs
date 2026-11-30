@@ -406,6 +406,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
             _settings.SpeechRate = clamped;
             OnPropertyChanged();
+            SyncVoiceCharacter();
             ScheduleSave();
         }
     }
@@ -423,9 +424,85 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 
             _settings.SpeechVolume = clamped;
             OnPropertyChanged();
+            SyncVoiceCharacter();
             ScheduleSave();
         }
     }
+
+    /// <summary>Pitch shift in -10..10 steps of 10%; 0 is neutral.</summary>
+    public int SpeechPitch
+    {
+        get => _settings.SpeechPitch;
+        set
+        {
+            var clamped = Math.Clamp(value, -10, 10);
+            if (_settings.SpeechPitch == clamped)
+            {
+                return;
+            }
+
+            _settings.SpeechPitch = clamped;
+            OnPropertyChanged();
+            SyncVoiceCharacter();
+            ScheduleSave();
+        }
+    }
+
+    /// <summary>0 = none, 1 = moderate, 2 = strong, matching the SSML emphasis levels.</summary>
+    public int EmphasisIndex
+    {
+        get => VoiceCharacters.ParseEmphasis(_settings.SpeechEmphasis) switch
+        {
+            SpeechEmphasis.Strong => 2,
+            SpeechEmphasis.Moderate => 1,
+            _ => 0,
+        };
+        set
+        {
+            var emphasis = value switch
+            {
+                2 => SpeechEmphasis.Strong,
+                1 => SpeechEmphasis.Moderate,
+                _ => SpeechEmphasis.None,
+            };
+            var name = VoiceCharacters.ToName(emphasis);
+
+            if (string.Equals(_settings.SpeechEmphasis, name, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            _settings.SpeechEmphasis = name;
+            OnPropertyChanged();
+            SyncVoiceCharacter();
+            ScheduleSave();
+        }
+    }
+
+    /// <summary>Opt-in jitter so repeated lines do not sound identical.</summary>
+    public bool SpeechVariation
+    {
+        get => _settings.SpeechVariation;
+        set
+        {
+            if (_settings.SpeechVariation == value)
+            {
+                return;
+            }
+
+            _settings.SpeechVariation = value;
+            OnPropertyChanged();
+            ScheduleSave();
+        }
+    }
+
+    /// <summary>The active voice-character preset, or "custom" after a manual change.</summary>
+    public string VoiceCharacterId => VoiceCharacters.NormalizeId(_settings.VoiceCharacter);
+
+    public string VoiceCharacterName =>
+        VoiceCharacters.Find(VoiceCharacterId) is { } character
+            ? _text[character.NameKey]
+            : _text[LocalizationKeys.VoiceCharacterNormal];
 
     public bool CategoryComputerEnabled
     {
@@ -809,6 +886,28 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         RaiseStateChanged();
     }
 
+    /// <summary>
+    /// Applies a voice-character preset: rate, volume, pitch and emphasis are all
+    /// set together, so the sliders in settings show exactly what is speaking.
+    /// </summary>
+    public void SetVoiceCharacter(string characterId)
+    {
+        if (VoiceCharacters.Find(characterId) is not { } character)
+        {
+            return;
+        }
+
+        _settings.VoiceCharacter = character.Id;
+        _settings.SpeechRate = character.Rate;
+        _settings.SpeechVolume = character.Volume;
+        _settings.SpeechPitch = character.Pitch;
+        _settings.SpeechEmphasis = VoiceCharacters.ToName(character.Emphasis);
+
+        NotifyDelivery();
+        ScheduleSave();
+        RaiseStateChanged();
+    }
+
     /// <summary>Speaks a short sample so a voice can be judged before it is trusted.</summary>
     public void TestVoice()
     {
@@ -985,6 +1084,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         OnPropertyChanged(nameof(SystemLanguageName));
 
         ThemeDisplayName = _text[ThemeCatalog.Get(ThemeId).NameKey];
+        OnPropertyChanged(nameof(VoiceCharacterName));
 
         if (string.Equals(_caption, oldReady, StringComparison.Ordinal))
         {
@@ -1009,6 +1109,40 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         OnPropertyChanged(nameof(EffectiveVoice));
         OnPropertyChanged(nameof(SpeechLanguageSetting));
         OnPropertyChanged(nameof(SpeechFollowsUi));
+    }
+
+    /// <summary>
+    /// Marks the delivery custom when the manual rate, volume, pitch or emphasis
+    /// no longer matches a preset, rather than leaving a stale checkmark.
+    /// </summary>
+    private void SyncVoiceCharacter()
+    {
+        var match = VoiceCharacters.Match(
+            _settings.SpeechRate,
+            _settings.SpeechVolume,
+            _settings.SpeechPitch,
+            VoiceCharacters.ParseEmphasis(_settings.SpeechEmphasis));
+
+        var id = match?.Id ?? VoiceCharacters.CustomId;
+        if (string.Equals(_settings.VoiceCharacter, id, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        _settings.VoiceCharacter = id;
+        OnPropertyChanged(nameof(VoiceCharacterId));
+        OnPropertyChanged(nameof(VoiceCharacterName));
+        RaiseStateChanged();
+    }
+
+    private void NotifyDelivery()
+    {
+        OnPropertyChanged(nameof(SpeechRate));
+        OnPropertyChanged(nameof(SpeechVolume));
+        OnPropertyChanged(nameof(SpeechPitch));
+        OnPropertyChanged(nameof(EmphasisIndex));
+        OnPropertyChanged(nameof(VoiceCharacterId));
+        OnPropertyChanged(nameof(VoiceCharacterName));
     }
 
     /// <summary>
@@ -1075,8 +1209,29 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     /// null name would keep whatever voice SAPI last used instead of resetting to
     /// the Windows default or following the announcement language.
     /// </summary>
-    private SpeechOptions CurrentSpeechOptions =>
-        new(_settings.SpeechRate, _settings.SpeechVolume, EffectiveVoice);
+    private SpeechOptions CurrentSpeechOptions
+    {
+        get
+        {
+            var rate = _settings.SpeechRate;
+            var pitch = _settings.SpeechPitch;
+
+            if (_settings.SpeechVariation)
+            {
+                // A small jitter, well inside the preset, so a repeated line is
+                // never rendered identically while staying intelligible.
+                rate += _random.Next(-1, 2);
+                pitch += _random.Next(-1, 2);
+            }
+
+            return new SpeechOptions(
+                Math.Clamp(rate, -10, 10),
+                _settings.SpeechVolume,
+                EffectiveVoice,
+                Math.Clamp(pitch, -10, 10),
+                VoiceCharacters.ParseEmphasis(_settings.SpeechEmphasis));
+        }
+    }
 
     private Dispatcher Dispatcher => Application.Current?.Dispatcher ?? Dispatcher.CurrentDispatcher;
 

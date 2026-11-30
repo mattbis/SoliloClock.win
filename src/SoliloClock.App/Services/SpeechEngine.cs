@@ -5,7 +5,12 @@ using System.Speech.Synthesis;
 
 namespace SoliloClock.Services;
 
-public sealed record SpeechOptions(int Rate, int Volume, string? VoiceName);
+public sealed record SpeechOptions(
+    int Rate,
+    int Volume,
+    string? VoiceName,
+    int Pitch = 0,
+    SpeechEmphasis Emphasis = SpeechEmphasis.None);
 
 /// <summary>An installed voice and the BCP-47 culture it speaks.</summary>
 public sealed record VoiceOption(string Name, string Culture);
@@ -156,6 +161,22 @@ public sealed class SapiSpeechEngine : ISpeechEngine
 
                 // Never let a stale or long utterance stack up.
                 _synthesizer.SpeakAsyncCancelAll();
+
+                if (SpeechSsml.IsNeeded(options))
+                {
+                    try
+                    {
+                        _synthesizer.SpeakSsml(SpeechSsml.Build(text, options));
+                        return;
+                    }
+                    catch (Exception ex)
+                    {
+                        // Some SAPI voices reject prosody outright. Say plainly that
+                        // the delivery settings were ignored rather than going silent.
+                        RaiseFailed($"This voice rejected the character settings; speaking plainly. {ex.Message}");
+                    }
+                }
+
                 _synthesizer.SpeakAsync(text);
             }
             catch (Exception ex)

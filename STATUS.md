@@ -1,7 +1,7 @@
 # STATUS — SoliloClock
 
 **Last updated:** 2026-11-30
-**Stage:** M0, M1 and the original M2 plan are complete: seventeen locales (M2.1–M2.6), each with a UI catalog, 100 phrases and its own time grammar. **M2.7 worldwide expansion is complete: every language Windows itself can speak now ships. Wave 1 added Danish (`da-DK`), Swedish (`sv-SE`), Norwegian Bokmål (`nb-NO`) and Czech (`cs-CZ`); wave 2 added Turkish (`tr-TR`), Hungarian (`hu-HU`), Romanian (`ro-RO`), Croatian (`hr-HR`), Bulgarian (`bg-BG`), Slovak (`sk-SK`) and Finnish (`fi-FI`); waves 3–4 added Slovenian (`sl-SI`), Catalan (`ca-ES`), Hebrew (`he-IL`), Indonesian (`id-ID`), Malay (`ms-MY`), Thai (`th-TH`), Vietnamese (`vi-VN`) and Tamil (`ta-IN`) — 36 locales shipped, none of the Windows-voice languages left.** Twenty-six machine-drafted packs carry the draft marker, the tray menu and close-to-tray dialog mirror for right-to-left Arabic and Hebrew. **M3 is complete:** M3.1 (Settings dialog), M3.2 (quiet hours and opt-in break reminders) and M3.3 (category filters, rare-line pacing, chime, caption animation and the Ctrl+Alt+S hotkey). M4.1 adds an opt-in compressed single-file build for local testing; the remaining M4 work is now **M4.2** (release shape, voice character and finishing) and, with M5, is still outstanding.
+**Stage:** M0, M1 and the original M2 plan are complete: seventeen locales (M2.1–M2.6), each with a UI catalog, 100 phrases and its own time grammar. **M2.7 worldwide expansion is complete: every language Windows itself can speak now ships. Wave 1 added Danish (`da-DK`), Swedish (`sv-SE`), Norwegian Bokmål (`nb-NO`) and Czech (`cs-CZ`); wave 2 added Turkish (`tr-TR`), Hungarian (`hu-HU`), Romanian (`ro-RO`), Croatian (`hr-HR`), Bulgarian (`bg-BG`), Slovak (`sk-SK`) and Finnish (`fi-FI`); waves 3–4 added Slovenian (`sl-SI`), Catalan (`ca-ES`), Hebrew (`he-IL`), Indonesian (`id-ID`), Malay (`ms-MY`), Thai (`th-TH`), Vietnamese (`vi-VN`) and Tamil (`ta-IN`) — 36 locales shipped, none of the Windows-voice languages left.** Twenty-six machine-drafted packs carry the draft marker, the tray menu and close-to-tray dialog mirror for right-to-left Arabic and Hebrew. **M3 is complete:** M3.1 (Settings dialog), M3.2 (quiet hours and opt-in break reminders) and M3.3 (category filters, rare-line pacing, chime, caption animation and the Ctrl+Alt+S hotkey). M4.1 adds an opt-in compressed single-file build for local testing. **M4.2 is complete:** seven voice-character presets with pitch and emphasis through escaped SSML (with a plain-text fallback), the delivery profile persisted, and the release shape chosen on measured evidence — a 1.9 MiB framework-dependent exe for installers, 66.6 MiB compressed self-contained as the portable opt-in. Only M5 packaging remains, plus optional polish (installer, refreshed screenshot, accessibility pass, ARM64 build).
 **Name:** SoliloClock.
 
 ## Verification in this run
@@ -9,7 +9,12 @@
 | Check | Result |
 |---|---|
 | `dotnet build SoliloClock.sln -c Release` | 0 warnings, 0 errors |
-| `dotnet test test/SoliloClock.Tests/SoliloClock.Tests.csproj -c Release --no-build` | **787 passed**, 0 failed, 0 skipped |
+| `dotnet test test/SoliloClock.Tests/SoliloClock.Tests.csproj -c Release` | **796 passed**, 0 failed, 0 skipped |
+| Voice-character presets | All seven presets have unique ids and resolvable catalog names, `Match` recognises every preset, and `SetVoiceCharacter` applies rate, volume, pitch and emphasis together while **Test voice** sends exactly those options. A manual value change becomes `custom`; matching the preset values again restores it |
+| SSML builder | Catalog text containing `<break time="5s"/>`, `<`, `&`, quotes and apostrophes is fully escaped before wrapping; `+30%`/`-30%` pitch and strong/moderate emphasis are asserted, and a neutral delivery emits no prosody or emphasis at all |
+| Release shapes and checksums (2026-11-30) | `tools/publish.ps1 -FrameworkDependent` produced **1.9 MiB** with a `.sha256` file, and `-Compress` produced **66.6 MiB** (69.9 MB) with its own checksum; both passed the 40 MiB and 90 MiB budgets and the script now fails when over |
+| Compressed artifact after M4.2 | The 66.6 MiB exe started, its `SoliloClock` window was visible through Win32 enumeration, and its working set settled at ~257 MB; the voice-character groups were then checked in the real app |
+| Voice-character UI | Invoking the title-bar **Settings** gear in the published exe opened the Settings window, whose UI Automation tree contained the localized *Voice character* heading and all seven preset radio buttons (*Normal*, *Brisk*, *Slow*, *Very slow*, *Glacial robot*, *Excited announcer*, *Sleepy*), alongside the existing joke, tone and break choices |
 | Release executable startup | Process stayed alive through a 7-second smoke check; no leftover process |
 | Catalog deployment | All 36 UI catalogs and all 36 phrase catalogs present in the build output (the seventeen original locales plus the nineteen M2.7 additions from `da-DK` to `ta-IN`) |
 | Single-exe packaging (2026-11-30) | The published 156 MB exe was copied alone into an empty folder (no `Resources` beside it), launched, and its window read through UI Automation: brand, tooltips, interval heading, **Speak now**, theme name, **I'm feeling lucky**, opacity label, status and footer all showed translated text, not keys |
@@ -21,7 +26,7 @@
 | M2.7 wave 1 | Danish, Swedish, Norwegian and Czech each ship a complete UI catalog, 100-phrase pack and grammar; phrasing cases, regional inheritance (`sv-FI`, `cs-SK`, `da`, `nb`) and all 1,440 minutes pass |
 | M2.7 wave 2 | Turkish, Hungarian, Romanian, Croatian, Bulgarian, Slovak and Finnish each ship the same three-part pack; accusative/dative hours, *negyed tíz*, *fără douăzeci de minute*, *petnaest minuta do deset*, *bez petnaest deset*, *pol desiatej* and *puoli kymmenen* are asserted, as are all 1,440 minutes |
 | M2.7 waves 3–4 | Slovenian, Catalan, Hebrew, Indonesian, Malay, Thai, Vietnamese and Tamil each ship the same three-part pack; *in petnajst*/*dvajset minut do deset*, *les deu menys quart*, *השעה עשר פחות רבע*, *setengah sepuluh*, *kurang suku*, *เก้าโมงครึ่ง*, *chín giờ rưỡi* and *பத்து மணிக்கு இருபது நிமிடம்* are asserted, as are all 1,440 minutes; Hebrew resolves right-to-left |
-| UI string completeness | Reflected test requires every `LocalizationKeys` constant in every shipped catalog; all 36 catalogs now hold 106 keys |
+| UI string completeness | Reflected test requires every `LocalizationKeys` constant in every shipped catalog; all 36 catalogs now hold 114 keys, including the eight voice-character strings |
 | Shipped-locale gate | `LocaleDefinition.IsShipped` now requires UI strings, time grammar **and** a phrase catalog; a test covers all three flags, so a locale cannot enter the picker half-finished |
 | Voice menu grouping | `VoiceCatalog.Speaks` tests cover language matching and blank cultures; matching voices are grouped ahead of others and a pinned incompatible voice is labelled. The open menu itself was not clicked through |
 | French phrasing | 18 natural 12-hour cases, 7 twenty-four-hour and 4 exact-reading cases assert the whole sentence |
@@ -56,9 +61,10 @@
 
 **Not verified:** audible speech in any language other than English (including Test voice,
 the nine non-English announcement languages, and whether the automatic voice choice sounds
-right), visual inspection of the window or tray menu, actual tray-menu clicks, RTL/CJK
-rendering, screen-reader output, and a real timed announcement. No profiler measurement was
-taken.
+right), any voice-character preset or SSML delivery by ear, the tray **Options → Voice
+character** submenu (the dialog was checked instead), visual inspection of the window or tray
+menu, actual tray-menu clicks, RTL/CJK rendering, screen-reader output, and a real timed
+announcement. No profiler measurement was taken.
 
 ## Completed — M0 skeleton and M1 minimum lovable product
 
@@ -322,6 +328,31 @@ taken.
       was the tray's **Options → Settings…** submenu. It raises the same request the
       tray uses, so both paths open one dialog with one behaviour.
 
+## Completed — M4.2 release shape and voice character (2026-11-30)
+
+- [x] **Voice character presets:** Normal, Brisk, Slow, Very slow, Glacial robot,
+      Excited announcer and Sleepy. Tray **Options → Voice character** lists them with
+      checkmarks plus **Test voice**; the Settings dialog shows the same seven choices.
+      Each preset sets speech rate, volume, pitch and emphasis together; a manual slider
+      change marks the delivery `custom` rather than leaving a stale check.
+- [x] **Escaped SSML:** pitch and emphasis are applied as `<prosody>` and `<emphasis>`,
+      but the utterance is XML-escaped first, so catalog lines and localized time text
+      are data and cannot inject markup. A voice that rejects SSML falls back to plain
+      `SpeakAsync` and reports the rejection in the status line instead of going silent.
+- [x] **Persisted delivery profile:** `SpeechPitch`, `SpeechEmphasis`, `VoiceCharacter`
+      and the opt-in `SpeechVariation` join rate and volume in `settings.json`, clamped
+      and repaired on load, and independent of UI language, announcement language and
+      pinned voice. Variation jitters rate and pitch by at most one step per utterance.
+- [x] **Release shape chosen from measurements:** framework-dependent single file
+      **1.9 MiB**, self-contained compressed **66.6 MiB**, uncompressed **149.3 MiB**.
+      The framework-dependent build is the installer shape; self-contained compressed
+      remains the portable opt-in because of its ~250 MB working set. `PublishReadyToRun`
+      is explicitly off, trimming stays off, and every publish writes a SHA-256 checksum
+      and enforces a size budget (175/90/40 MiB, `-SizeBudgetMb` overrides).
+- [x] Eight new UI strings (the menu heading and seven preset names) were added to all
+      36 catalogs, bringing each to 114 keys; the localization completeness test covers
+      them automatically.
+
 ## Language behaviour
 
 | Setting | `null` / `auto` | explicit tag |
@@ -392,12 +423,16 @@ what the user then sees and hears.
   the rendered dialog.
 - RTL, CJK, Devanagari shaping, high-contrast, screen-reader output and multi-monitor
   behavior remain visually unverified.
-- The default self-contained single-file release is still ~156 MB of disk.
-  `-Compress` yields a ~67 MiB exe, but its measured working set is ~250 MB against
-  ~125 MB uncompressed, so M4.2 still has to choose the release shape.
-  Trimming stays off: WPF and reflection-based `System.Speech` are unsafe to trim,
-  and `InvariantGlobalization` would break the 36 cultures. Framework-dependent
-  builds remain the genuinely small option.
+- Release shape is chosen but not yet wrapped in an installer: framework-dependent
+  is 1.9 MiB (needs the .NET 10 Desktop Runtime), self-contained compressed is 66.6 MiB
+  with a ~250 MB working set, uncompressed is 149.3 MiB. Trimming stays off because WPF
+  and reflection-based `System.Speech` are unsafe to trim, and `InvariantGlobalization`
+  would break the 36 cultures. ARM64 was not built or run.
+- No installed voice here rejected SSML, so the plain-text fallback path is coded and
+  reported but was never exercised audibly; the character presets were also not heard.
+  The tray **Options → Voice character** submenu could not be clicked in this environment;
+  its labels and checkmarks are shared with the verified Settings dialog and the view
+  model, but the open tray menu itself was not observed.
 - No diagnostics page or rotating log file yet.
 
 ## Next actionable steps
@@ -409,6 +444,6 @@ what the user then sees and hears.
 3. **Visual verification** of the Arabic and Hebrew RTL window/tray, CJK, Thai,
    Devanagari and Tamil line breaking and font fallback, plus one audible announcement
    per language on a machine with the voice.
-4. M4.2: choose the release size/shape on measured evidence and add the
-   voice-character pass.
-5. M5: package the app as MSIX and add Microsoft Store publishing scripts (next).
+4. M5: package the app as MSIX and add Microsoft Store publishing scripts (next).
+5. Optional M4.2 polish: an installer, a refreshed README screenshot, an accessibility
+   pass, an ARM64 build and the manual audible check of SSML and very-slow delivery.

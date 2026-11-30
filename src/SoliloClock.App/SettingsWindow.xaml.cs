@@ -40,6 +40,14 @@ public partial class SettingsWindow : Window
             ToneCheeky.IsChecked = viewModel.ToneIndex == 1;
             ToneUnhinged.IsChecked = viewModel.ToneIndex == 2;
 
+            foreach (var button in CharacterButtons())
+            {
+                button.IsChecked = string.Equals(
+                    button.Tag as string,
+                    viewModel.VoiceCharacterId,
+                    StringComparison.OrdinalIgnoreCase);
+            }
+
             Break30.IsChecked = viewModel.BreakReminderMinutes == 30;
             Break60.IsChecked = viewModel.BreakReminderMinutes == 60;
             Break90.IsChecked = viewModel.BreakReminderMinutes == 90;
@@ -89,6 +97,30 @@ public partial class SettingsWindow : Window
             viewModel.BreakReminderMinutes = minutes;
         }
     }
+
+    private void VoiceCharacter_Checked(object sender, RoutedEventArgs e)
+    {
+        if (_syncing || ViewModel is not { } viewModel)
+        {
+            return;
+        }
+
+        if (sender is RadioButton { Tag: string id } && !string.IsNullOrWhiteSpace(id))
+        {
+            viewModel.SetVoiceCharacter(id);
+        }
+    }
+
+    private RadioButton[] CharacterButtons() => new[]
+    {
+        CharacterNormal,
+        CharacterBrisk,
+        CharacterSlow,
+        CharacterVerySlow,
+        CharacterGlacialRobot,
+        CharacterExcitedAnnouncer,
+        CharacterSleepy,
+    };
 
     private void TestVoice_Click(object sender, RoutedEventArgs e) => ViewModel?.TestVoice();
 

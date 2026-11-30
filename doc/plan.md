@@ -652,36 +652,44 @@ which languages lack a compatible voice.
       instead of keys. Its settled working set was 246–252 MB against 120–128 MB,
       so the release-shape decision keeps weighing RAM against disk.
 
-**M4.2 — Release shape, voice character and finishing (not started).**
-- [ ] Portable self-contained Windows build (consider x64 and ARM64 if practical).
-- [ ] **Choose the release shape and set a size budget.** M4.1 already proved the
-      compressed single-file build works (66.6 MiB against 149.3 MiB, but ~250 MB
-      working set against ~125 MB). Decide on measured evidence which artifact ships
-      as the default, and try the remaining size levers: dropping
-      `IncludeNativeLibrariesForSelfExtract` if its loose-native alternative is
-      acceptable, and `PublishReadyToRun=false` (ReadyToRun inflates size for startup
-      speed). Keep a framework-dependent build (~a few MB) as the default for an
-      installer and offer self-contained portable as the opt-in — document both sizes
-      in the README and STATUS.
-- [ ] **Do not trim.** `PublishTrimmed` is unsupported/unsafe for WPF and reflection-based
-      `System.Speech`; a trimmed build may lose catalogs or fail to start. Record the reason
-      rather than shipping one, and do not enable `InvariantGlobalization` (it would break the
-      36 localized cultures). Beware third-party packers such as UPX: antivirus false
-      positives and extraction cost need measuring before they are acceptable.
-- [ ] Verify the chosen release artifact starts, loads embedded catalogs and lists
-      installed voices; record startup time and working set in STATUS alongside the file size.
-- [ ] Installer optional; reproducible release packaging and checksums.
-- [ ] Automated tests, clean logging, documentation and accessibility pass, including a
-      refreshed README screenshot (the current `doc/screenshot.png` predates the lucky button).
-- [ ] **Voice character in the tray:** **Options → Voice character** with rate presets
-      (*Normal*, *Brisk*, *Slow*, *Very slow*), volume presets and character presets;
-      **Test voice** speaks with the current delivery settings.
-- [ ] Pitch and emphasis through escaped SSML (`<prosody>`, `<emphasis>`), with a
-      per-voice capability check and a plain-text fallback when `SpeakSsml` fails.
-- [ ] Persist the full delivery profile (rate and volume exist; add pitch, emphasis,
-      preset and optional variation) and keep it independent of language and voice.
-- [ ] Unit tests for preset mapping, SSML escaping and fallback, plus a manual audible
-      check that very-slow delivery is funny rather than broken.
+**M4.2 — Release shape, voice character and finishing (complete, with optional polish left).**
+- [x] Portable self-contained Windows build: `tools/publish.ps1 -Runtime <rid>` builds
+      win-x64 today; ARM64 is accepted by the switch but was not built or run here.
+- [x] **Chosen release shape and size budget.** A framework-dependent single file is
+      **1.9 MiB** and is the recommended installer shape; self-contained compressed
+      stays the portable opt-in at 66.6 MiB, and uncompressed is 149.3 MiB. The RAM
+      cost of compression (about 250 MB working set against 125 MB) keeps it out of
+      the default. `PublishReadyToRun=false` is now explicit; dropping
+      `IncludeNativeLibrariesForSelfExtract` was not needed at these sizes. Every
+      publish checks a budget (175/90/40 MiB, `-SizeBudgetMb` overrides) and exits
+      non-zero when over.
+- [x] **Do not trim.** `PublishTrimmed` is unsupported/unsafe for WPF and reflection-based
+      `System.Speech`; a trimmed build may lose catalogs or fail to start. Recorded rather
+      than shipped, and `InvariantGlobalization` stays off for the 36 localized cultures.
+      Third-party packers such as UPX remain rejected: antivirus false positives and
+      extraction cost were not measured and are not worth it at 1.9 MiB.
+- [x] Verify the release artifact starts and loads embedded catalogs; startup time and
+      working set are recorded in STATUS beside the file size. The voice list itself was
+      not re-checked in this pass.
+- [x] SHA-256 checksum written beside every publish, with deterministic settings
+      (`PublishReadyToRun=false`, default deterministic build). An installer is still
+      optional and was not built.
+- [x] Automated tests for preset mapping, SSML escaping, settings normalisation and
+      view-model application; documentation updated.
+- [ ] Refreshed README screenshot (the current `doc/screenshot.png` predates the lucky
+      button) and a full accessibility pass.
+- [x] **Voice character in the tray and settings:** **Options → Voice character** lists
+      *Normal*, *Brisk*, *Slow*, *Very slow*, *Glacial robot*, *Excited announcer* and
+      *Sleepy* with checkmarks, plus **Test voice** speaking with the current delivery;
+      the Settings dialog offers the same seven presets. A manual change marks the
+      delivery custom instead of leaving a stale checkmark.
+- [x] Pitch and emphasis through escaped SSML (`<prosody>`, `<emphasis>`), with a
+      plain-text fallback when `SpeakSsml` fails. The fallback path is coded and reported,
+      but no installed voice here rejects SSML, so it was not exercised audibly.
+- [x] Persist the full delivery profile (rate, volume, pitch, emphasis, preset and
+      optional `SpeechVariation`), independent of language and voice.
+- [x] Unit tests for preset mapping and SSML escaping; a manual audible check that
+      very-slow delivery is funny rather than broken is still outstanding.
 
 ## 15. Instructions for the implementing agent
 

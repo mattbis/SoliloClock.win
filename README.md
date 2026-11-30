@@ -65,7 +65,7 @@ The M0 skeleton and M1 "minimum lovable product" are implemented:
   close-to-tray dialog mirror for Arabic and Hebrew.
 
 Not yet implemented: native-speaker review of the drafted packs, diagnostics page,
-installer (M4.2) and MSIX packaging (M5). Welsh is usable but explicitly a draft, not a
+installer (optional M4.2 polish) and MSIX packaging (M5). Welsh is usable but explicitly a draft, not a
 finished translation.
 
 ## Requirements
@@ -98,6 +98,10 @@ pwsh tools/publish.ps1 -Compress         # ~67 MiB packed exe, for local testing
 pwsh tools/publish.ps1 -FrameworkDependent
 ```
 
+Every publish writes `<exe>.sha256` beside the binary and checks its size against a
+budget (175 MiB self-contained, 90 MiB compressed, 40 MiB framework-dependent), exiting
+non-zero if it is over; `-SizeBudgetMb` sets your own.
+
 To hear the other languages on a test machine:
 
 ```powershell
@@ -112,8 +116,10 @@ edited without a rebuild (loose files win over the embedded copy). A self-contai
 first time. It is large (~156 MB single file). `-Compress` packs the assemblies and
 produces a ~67 MiB (70 MB) exe that starts in about 1.4 s instead of 1.2 s; in the
 same session its working set settled around 250 MB against 125 MB uncompressed, so
-compression is offered for local testing rather than made the release default. A
-framework-dependent build is much smaller still.
+compression is offered for local testing rather than made the release default.
+**Release shape:** the framework-dependent single file is 1.9 MiB and is the shape to
+ship through an installer (it needs the .NET 10 Desktop Runtime); self-contained
+portable stays the opt-in for a machine without that runtime.
 
 ## Using SoliloClock
 
@@ -136,8 +142,8 @@ framework-dependent build is much smaller still.
   button (also in tray Options).
 - **Settings** open from the gear in the window's title bar or from tray
   **Options → Settings…**. The scrollable dialog covers the 24-hour clock, natural
-  time, joke rate, tone, family-friendly mode, speech rate/volume, phrase
-  categories, chime, quiet hours, break reminders and the hotkey. Changes apply
+  time, joke rate, tone, family-friendly mode, speech rate/volume, voice character,
+  phrase categories, chime, quiet hours, break reminders and the hotkey. Changes apply
   immediately and are saved automatically.
 - **Announcement content** switches turn off whole phrase groups (computer/work,
   time of day, break, fortunes, rare/seasonal, your own lines). Rare and seasonal
@@ -185,6 +191,16 @@ otherwise the Windows default — so switching `Announce in` to French speaks wi
 French voice. The choice is re-resolved on every announcement, so installing a
 voice later needs no restart, and *Automatic* in the voice menu names what it
 picks.
+
+**Voice character** decides *how* the installed voice speaks. Tray
+**Options → Voice character** (and the Settings dialog) offers *Normal*, *Brisk*,
+*Slow*, *Very slow*, *Glacial robot*, *Excited announcer* and *Sleepy*; each preset
+sets rate, volume, pitch and emphasis together, and **Test voice** uses exactly what
+is configured. Pitch and emphasis travel as escaped SSML, so phrase text is always
+treated as data and can never inject markup. A voice that rejects SSML falls back to
+plain speech and says so in the status line. Moving the rate or volume slider by hand
+marks the delivery custom instead of leaving a preset checkmark that no longer
+matches.
 
 The UI and announcements ship in English (`en-GB`), French (`fr-FR`), German
 (`de-DE`), Spanish (`es-ES`), Italian (`it-IT`), Dutch (`nl-NL`), Portuguese

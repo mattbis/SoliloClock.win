@@ -156,6 +156,10 @@ public sealed class SettingsService
 
         settings.SpeechRate = Math.Clamp(settings.SpeechRate, -10, 10);
         settings.SpeechVolume = Math.Clamp(settings.SpeechVolume, 0, 100);
+        settings.SpeechPitch = Math.Clamp(settings.SpeechPitch, -10, 10);
+        settings.SpeechEmphasis = VoiceCharacters.ToName(
+            VoiceCharacters.ParseEmphasis(settings.SpeechEmphasis));
+        settings.VoiceCharacter = VoiceCharacters.NormalizeId(settings.VoiceCharacter);
 
         settings.QuietStartMinutes = QuietHours.SnapToHalfHour(settings.QuietStartMinutes);
         settings.QuietEndMinutes = QuietHours.SnapToHalfHour(settings.QuietEndMinutes);

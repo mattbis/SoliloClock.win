@@ -71,6 +71,18 @@ public sealed class AppSettings
 
     public int SpeechVolume { get; set; } = 100;
 
+    /// <summary>Pitch shift in -10..10 steps of 10%, delivered through escaped SSML.</summary>
+    public int SpeechPitch { get; set; }
+
+    /// <summary>SSML emphasis for the whole utterance: none, moderate or strong.</summary>
+    public string SpeechEmphasis { get; set; } = "none";
+
+    /// <summary>Chosen voice-character preset id, or "custom" after a manual change.</summary>
+    public string VoiceCharacter { get; set; } = "normal";
+
+    /// <summary>Jitter rate and pitch slightly per announcement so repeats differ.</summary>
+    public bool SpeechVariation { get; set; }
+
     /// <summary>Silence scheduled speech inside the quiet-hours window.</summary>
     public bool QuietHoursEnabled { get; set; }
 
