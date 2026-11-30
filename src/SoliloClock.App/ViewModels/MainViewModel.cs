@@ -287,6 +287,141 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
     /// <summary>Reduced motion is on when requested or when Windows animations are off.</summary>
     public bool ReducedMotion => _settings.ReducedMotion || !SystemParameters.ClientAreaAnimation;
 
+    /// <summary>Joke rates the settings dialog offers, matching SettingsService.</summary>
+    public static IReadOnlyList<int> JokeRateOptions { get; } = new[] { 0, 10, 25, 50, 100 };
+
+    public bool Use24Hour
+    {
+        get => _settings.Use24Hour;
+        set
+        {
+            if (_settings.Use24Hour == value)
+            {
+                return;
+            }
+
+            _settings.Use24Hour = value;
+            OnPropertyChanged();
+            DigitalTime = FormatDigital(DateTime.Now);
+            UpdateLiveTexts();
+            ScheduleSave();
+        }
+    }
+
+    /// <summary>Natural readings ("quarter past nine") or exact numeric time.</summary>
+    public bool UseNaturalTime
+    {
+        get => _settings.UseNaturalTime;
+        set
+        {
+            if (_settings.UseNaturalTime == value)
+            {
+                return;
+            }
+
+            _settings.UseNaturalTime = value;
+            OnPropertyChanged();
+            ScheduleSave();
+        }
+    }
+
+    public int JokePercent
+    {
+        get => _settings.JokePercent;
+        set
+        {
+            var normalized = JokeRateOptions.Contains(value) ? value : AppSettings.DefaultJokePercent;
+            if (_settings.JokePercent == normalized)
+            {
+                return;
+            }
+
+            _settings.JokePercent = normalized;
+            OnPropertyChanged();
+            ScheduleSave();
+        }
+    }
+
+    /// <summary>0 = polite, 1 = cheeky, 2 = unhinged; the settings dialog's radio group.</summary>
+    public int ToneIndex
+    {
+        get => _settings.Tone switch
+        {
+            "polite" => 0,
+            "unhinged" => 2,
+            _ => 1,
+        };
+        set
+        {
+            var tone = value switch
+            {
+                0 => ContentTone.Polite,
+                2 => ContentTone.Unhinged,
+                _ => ContentTone.Cheeky,
+            };
+            var name = ContentTones.ToName(tone);
+
+            if (string.Equals(_settings.Tone, name, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            _settings.Tone = name;
+            OnPropertyChanged();
+            ScheduleSave();
+        }
+    }
+
+    public bool FamilyFriendly
+    {
+        get => _settings.FamilyFriendly;
+        set
+        {
+            if (_settings.FamilyFriendly == value)
+            {
+                return;
+            }
+
+            _settings.FamilyFriendly = value;
+            OnPropertyChanged();
+            ScheduleSave();
+        }
+    }
+
+    public int SpeechRate
+    {
+        get => _settings.SpeechRate;
+        set
+        {
+            var clamped = Math.Clamp(value, -10, 10);
+            if (_settings.SpeechRate == clamped)
+            {
+                return;
+            }
+
+            _settings.SpeechRate = clamped;
+            OnPropertyChanged();
+            ScheduleSave();
+        }
+    }
+
+    public int SpeechVolume
+    {
+        get => _settings.SpeechVolume;
+        set
+        {
+            var clamped = Math.Clamp(value, 0, 100);
+            if (_settings.SpeechVolume == clamped)
+            {
+                return;
+            }
+
+            _settings.SpeechVolume = clamped;
+            OnPropertyChanged();
+            ScheduleSave();
+        }
+    }
+
     public bool ShouldExplainClose => !_settings.CloseToTrayExplained;
 
     public IReadOnlyList<VoiceOption> Voices => _speech.Voices;

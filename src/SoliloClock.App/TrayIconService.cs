@@ -24,6 +24,9 @@ public sealed class TrayIconService : IDisposable
     private readonly Icon _icon;
     private bool _disposed;
 
+    /// <summary>Raised when the tray asks for the settings window.</summary>
+    public event EventHandler? SettingsRequested;
+
     public TrayIconService(MainViewModel viewModel, MainWindow window)
     {
         _viewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
@@ -173,6 +176,13 @@ public sealed class TrayIconService : IDisposable
         };
         alwaysOnTop.Click += (_, _) => _viewModel.AlwaysOnTop = !_viewModel.AlwaysOnTop;
         options.DropDownItems.Add(alwaysOnTop);
+
+        options.DropDownItems.Add(new ToolStripSeparator());
+
+        var settings = new ToolStripMenuItem(text[LocalizationKeys.TraySettings]);
+        settings.Click += (_, _) => SettingsRequested?.Invoke(this, EventArgs.Empty);
+        options.DropDownItems.Add(settings);
+
         menu.Items.Add(options);
 
         menu.Items.Add(new ToolStripSeparator());

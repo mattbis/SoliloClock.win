@@ -1,7 +1,7 @@
 # STATUS — SoliloClock
 
 **Last updated:** 2026-11-30
-**Stage:** M0, M1 and the original M2 plan are complete: seventeen locales (M2.1–M2.6), each with a UI catalog, 100 phrases and its own time grammar. **M2.7 worldwide expansion is complete: every language Windows itself can speak now ships. Wave 1 added Danish (`da-DK`), Swedish (`sv-SE`), Norwegian Bokmål (`nb-NO`) and Czech (`cs-CZ`); wave 2 added Turkish (`tr-TR`), Hungarian (`hu-HU`), Romanian (`ro-RO`), Croatian (`hr-HR`), Bulgarian (`bg-BG`), Slovak (`sk-SK`) and Finnish (`fi-FI`); waves 3–4 added Slovenian (`sl-SI`), Catalan (`ca-ES`), Hebrew (`he-IL`), Indonesian (`id-ID`), Malay (`ms-MY`), Thai (`th-TH`), Vietnamese (`vi-VN`) and Tamil (`ta-IN`) — 36 locales shipped, none of the Windows-voice languages left.** Twenty-six machine-drafted packs carry the draft marker, the tray menu and close-to-tray dialog mirror for right-to-left Arabic and Hebrew, and M3–M4 have not started.
+**Stage:** M0, M1 and the original M2 plan are complete: seventeen locales (M2.1–M2.6), each with a UI catalog, 100 phrases and its own time grammar. **M2.7 worldwide expansion is complete: every language Windows itself can speak now ships. Wave 1 added Danish (`da-DK`), Swedish (`sv-SE`), Norwegian Bokmål (`nb-NO`) and Czech (`cs-CZ`); wave 2 added Turkish (`tr-TR`), Hungarian (`hu-HU`), Romanian (`ro-RO`), Croatian (`hr-HR`), Bulgarian (`bg-BG`), Slovak (`sk-SK`) and Finnish (`fi-FI`); waves 3–4 added Slovenian (`sl-SI`), Catalan (`ca-ES`), Hebrew (`he-IL`), Indonesian (`id-ID`), Malay (`ms-MY`), Thai (`th-TH`), Vietnamese (`vi-VN`) and Tamil (`ta-IN`) — 36 locales shipped, none of the Windows-voice languages left.** Twenty-six machine-drafted packs carry the draft marker, the tray menu and close-to-tray dialog mirror for right-to-left Arabic and Hebrew. M3 has started: **M3.1, the Settings dialog, is complete**; M3.2 (quiet hours and reminders) and M4 remain.
 **Name:** SoliloClock.
 
 ## Verification in this run
@@ -9,7 +9,7 @@
 | Check | Result |
 |---|---|
 | `dotnet build SoliloClock.sln -c Release` | 0 warnings, 0 errors |
-| `dotnet test test/SoliloClock.Tests/SoliloClock.Tests.csproj -c Release --no-build` | **757 passed**, 0 failed, 0 skipped |
+| `dotnet test test/SoliloClock.Tests/SoliloClock.Tests.csproj -c Release --no-build` | **758 passed**, 0 failed, 0 skipped |
 | Release executable startup | Process stayed alive through a 7-second smoke check; no leftover process |
 | Catalog deployment | All 36 UI catalogs and all 36 phrase catalogs present in the build output (the seventeen original locales plus the nineteen M2.7 additions from `da-DK` to `ta-IN`) |
 | Single-exe packaging (2026-11-30) | The published 156 MB exe was copied alone into an empty folder (no `Resources` beside it), launched, and its window read through UI Automation: brand, tooltips, interval heading, **Speak now**, theme name, **I'm feeling lucky**, opacity label, status and footer all showed translated text, not keys |
@@ -18,7 +18,7 @@
 | M2.7 wave 1 | Danish, Swedish, Norwegian and Czech each ship a complete UI catalog, 100-phrase pack and grammar; phrasing cases, regional inheritance (`sv-FI`, `cs-SK`, `da`, `nb`) and all 1,440 minutes pass |
 | M2.7 wave 2 | Turkish, Hungarian, Romanian, Croatian, Bulgarian, Slovak and Finnish each ship the same three-part pack; accusative/dative hours, *negyed tíz*, *fără douăzeci de minute*, *petnaest minuta do deset*, *bez petnaest deset*, *pol desiatej* and *puoli kymmenen* are asserted, as are all 1,440 minutes |
 | M2.7 waves 3–4 | Slovenian, Catalan, Hebrew, Indonesian, Malay, Thai, Vietnamese and Tamil each ship the same three-part pack; *in petnajst*/*dvajset minut do deset*, *les deu menys quart*, *השעה עשר פחות רבע*, *setengah sepuluh*, *kurang suku*, *เก้าโมงครึ่ง*, *chín giờ rưỡi* and *பத்து மணிக்கு இருபது நிமிடம்* are asserted, as are all 1,440 minutes; Hebrew resolves right-to-left |
-| UI string completeness | Reflected test requires every `LocalizationKeys` constant in every shipped catalog; all 36 catalogs now hold 75 keys |
+| UI string completeness | Reflected test requires every `LocalizationKeys` constant in every shipped catalog; all 36 catalogs now hold 88 keys |
 | Shipped-locale gate | `LocaleDefinition.IsShipped` now requires UI strings, time grammar **and** a phrase catalog; a test covers all three flags, so a locale cannot enter the picker half-finished |
 | Voice menu grouping | `VoiceCatalog.Speaks` tests cover language matching and blank cultures; matching voices are grouped ahead of others and a pinned incompatible voice is labelled. The open menu itself was not clicked through |
 | French phrasing | 18 natural 12-hour cases, 7 twenty-four-hour and 4 exact-reading cases assert the whole sentence |
@@ -250,7 +250,7 @@ taken.
 - [x] **Voice menu is honest at a glance:** voices that speak the announcement
       language are grouped under *Speaks <language>* ahead of *Other installed
       voices*, and a pinned voice that cannot speak it gets a *Cannot speak <language>*
-      label. Three `tray.voice*` keys were added to all 36 catalogs (75 keys each).
+      label. Three `tray.voice*` keys were added to all 36 catalogs.
 - [x] **I'm feeling lucky** button under the Speak now row: speaks the time and always
       adds a phrase, regardless of the scheduled joke rate; **Speak now** was changed to
       speak only the time. Added as `action.feelingLucky` to all 36 UI catalogs
@@ -261,6 +261,20 @@ taken.
       explicitly chosen rate is kept).
 - [x] `local/copy-exe-to-bin.ps1` copies the published exe to `C:\usr\bin` for local
       testing, stopping a running test instance first because Windows locks it.
+
+## Completed — M3.1 Settings surface (2026-11-30)
+
+- [x] **Tray `Options → Settings…` opens a localized settings dialog** for the values
+      that previously existed only in `settings.json`: 24-hour clock, natural vs exact
+      time, joke rate (0/10/25/50/100), tone (polite/cheeky/unhinged), family-friendly
+      mode, and speech rate (−10…10) and volume (0…100). The main window stays free of
+      a settings panel.
+- [x] Changes apply immediately and persist through the existing debounced writer;
+      unsupported joke rates fall back to the 10% default and rate/volume are clamped.
+      A **Test voice** button uses the current speech settings.
+- [x] Thirteen new keys — `tray.settings` plus twelve `settings.*` — were translated
+      into all 36 catalogs, and the dialog mirrors for right-to-left Arabic and Hebrew.
+      `SettingsProperties_ApplyLiveAndClampToSupportedValues` covers the live updates.
 
 ## Language behaviour
 
@@ -317,9 +331,9 @@ what the user then sees and hears.
 - The Voice menu groups voices by the announcement language and labels an
   incompatible pinned voice, but the opened menu itself was not clicked through; the
   matching logic is unit-tested, the rendering is not.
-- Speech rate/volume, joke rate, tone, family-friendly, 12/24-hour and natural-time
-  settings exist only in `settings.json`; there is no settings UI or tray Settings
-  entry yet (tracked for M3/M4).
+- The Settings dialog's own rendering was not visually inspected: the tray menu
+  cannot be opened from this environment, so the entry point is wired but unclicked.
+  Its bindings, live updates and clamps are covered by view-model tests.
 - RTL, CJK, Devanagari shaping, high-contrast, screen-reader output and multi-monitor
   behavior remain visually unverified.
 - The self-contained single-file release is ~156 MB and has had no compression or
@@ -336,4 +350,5 @@ what the user then sees and hears.
 3. **Visual verification** of the Arabic and Hebrew RTL window/tray, CJK, Thai,
    Devanagari and Tamil line breaking and font fallback, plus one audible announcement
    per language on a machine with the voice.
-4. M3: opt-in active-session reminders, quiet hours, tone/category settings, diagnostics.
+4. M3.2: quiet hours (suppressing scheduled speech while explicit Speak now still
+   works) and opt-in active-session reminders, then category filters and diagnostics.

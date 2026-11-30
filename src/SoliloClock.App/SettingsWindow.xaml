@@ -1,0 +1,213 @@
+<Window x:Class="SoliloClock.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Style="{StaticResource ClockWindowStyle}"
+        Title="{Binding Strings.SettingsTitle}"
+        Language="{Binding WpfLanguage}"
+        FlowDirection="{Binding FlowDirection}"
+        Width="420"
+        SizeToContent="Height"
+        MaxHeight="720"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False">
+
+  <Border CornerRadius="22"
+          Background="{DynamicResource WindowBackgroundBrush}"
+          BorderBrush="{DynamicResource WindowBorderBrush}"
+          BorderThickness="1"
+          Padding="18,12,18,16">
+    <Grid>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+
+      <Grid Grid.Row="0"
+            Background="Transparent"
+            Margin="2,0,0,8"
+            MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <TextBlock Grid.Column="0"
+                   Text="{Binding Strings.SettingsTitle}"
+                   FontSize="15"
+                   FontWeight="SemiBold"
+                   VerticalAlignment="Center"
+                   Foreground="{DynamicResource TextPrimaryBrush}" />
+        <Button Grid.Column="1"
+                Style="{StaticResource WindowButtonStyle}"
+                Content="✕"
+                Click="Close_Click"
+                AutomationProperties.Name="{Binding Strings.SettingsClose}" />
+      </Grid>
+
+      <ScrollViewer Grid.Row="1"
+                    VerticalScrollBarVisibility="Auto"
+                    HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="2,0,2,0">
+
+          <CheckBox Content="{Binding Strings.TwentyFourHour}"
+                    IsChecked="{Binding Use24Hour, Mode=TwoWay}"
+                    Margin="0,6,0,0"
+                    FontSize="12"
+                    Foreground="{DynamicResource TextPrimaryBrush}" />
+
+          <CheckBox Content="{Binding Strings.NaturalTime}"
+                    IsChecked="{Binding UseNaturalTime, Mode=TwoWay}"
+                    Margin="0,10,0,0"
+                    FontSize="12"
+                    Foreground="{DynamicResource TextPrimaryBrush}" />
+
+          <TextBlock Text="{Binding Strings.JokeRate}"
+                     FontSize="10"
+                     FontWeight="SemiBold"
+                     Margin="0,16,0,4"
+                     Foreground="{DynamicResource TextSecondaryBrush}" />
+          <UniformGrid Columns="5">
+            <RadioButton x:Name="Joke0"
+                         Style="{StaticResource IntervalRadioStyle}"
+                         GroupName="JokeRate"
+                         Tag="0"
+                         Content="0%"
+                         Height="34"
+                         Margin="2"
+                         FontSize="11"
+                         Checked="JokeRate_Checked" />
+            <RadioButton x:Name="Joke10"
+                         Style="{StaticResource IntervalRadioStyle}"
+                         GroupName="JokeRate"
+                         Tag="10"
+                         Content="10%"
+                         Height="34"
+                         Margin="2"
+                         FontSize="11"
+                         Checked="JokeRate_Checked" />
+            <RadioButton x:Name="Joke25"
+                         Style="{StaticResource IntervalRadioStyle}"
+                         GroupName="JokeRate"
+                         Tag="25"
+                         Content="25%"
+                         Height="34"
+                         Margin="2"
+                         FontSize="11"
+                         Checked="JokeRate_Checked" />
+            <RadioButton x:Name="Joke50"
+                         Style="{StaticResource IntervalRadioStyle}"
+                         GroupName="JokeRate"
+                         Tag="50"
+                         Content="50%"
+                         Height="34"
+                         Margin="2"
+                         FontSize="11"
+                         Checked="JokeRate_Checked" />
+            <RadioButton x:Name="Joke100"
+                         Style="{StaticResource IntervalRadioStyle}"
+                         GroupName="JokeRate"
+                         Tag="100"
+                         Content="100%"
+                         Height="34"
+                         Margin="2"
+                         FontSize="11"
+                         Checked="JokeRate_Checked" />
+          </UniformGrid>
+
+          <TextBlock Text="{Binding Strings.Tone}"
+                     FontSize="10"
+                     FontWeight="SemiBold"
+                     Margin="0,12,0,4"
+                     Foreground="{DynamicResource TextSecondaryBrush}" />
+          <UniformGrid Columns="3">
+            <RadioButton x:Name="TonePolite"
+                         Style="{StaticResource IntervalRadioStyle}"
+                         GroupName="Tone"
+                         Tag="0"
+                         Content="{Binding Strings.TonePolite}"
+                         Height="34"
+                         Margin="2"
+                         FontSize="11"
+                         Checked="Tone_Checked" />
+            <RadioButton x:Name="ToneCheeky"
+                         Style="{StaticResource IntervalRadioStyle}"
+                         GroupName="Tone"
+                         Tag="1"
+                         Content="{Binding Strings.ToneCheeky}"
+                         Height="34"
+                         Margin="2"
+                         FontSize="11"
+                         Checked="Tone_Checked" />
+            <RadioButton x:Name="ToneUnhinged"
+                         Style="{StaticResource IntervalRadioStyle}"
+                         GroupName="Tone"
+                         Tag="2"
+                         Content="{Binding Strings.ToneUnhinged}"
+                         Height="34"
+                         Margin="2"
+                         FontSize="11"
+                         Checked="Tone_Checked" />
+          </UniformGrid>
+
+          <CheckBox Content="{Binding Strings.FamilyFriendly}"
+                    IsChecked="{Binding FamilyFriendly, Mode=TwoWay}"
+                    Margin="0,12,0,0"
+                    FontSize="12"
+                    Foreground="{DynamicResource TextPrimaryBrush}" />
+
+          <Grid Margin="0,16,0,2">
+            <TextBlock Text="{Binding Strings.SpeechRate}"
+                       FontSize="10"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource TextSecondaryBrush}" />
+            <TextBlock Text="{Binding SpeechRate, StringFormat={}{0}}"
+                       FontSize="10"
+                       HorizontalAlignment="Right"
+                       Foreground="{DynamicResource TextSecondaryBrush}" />
+          </Grid>
+          <Slider Style="{StaticResource OpacitySliderStyle}"
+                  Minimum="-10"
+                  Maximum="10"
+                  TickFrequency="1"
+                  IsSnapToTickEnabled="True"
+                  SmallChange="1"
+                  LargeChange="2"
+                  Value="{Binding SpeechRate, Mode=TwoWay}"
+                  AutomationProperties.Name="{Binding Strings.SpeechRate}" />
+
+          <Grid Margin="0,12,0,2">
+            <TextBlock Text="{Binding Strings.SpeechVolume}"
+                       FontSize="10"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource TextSecondaryBrush}" />
+            <TextBlock Text="{Binding SpeechVolume, StringFormat={}{0}%}"
+                       FontSize="10"
+                       HorizontalAlignment="Right"
+                       Foreground="{DynamicResource TextSecondaryBrush}" />
+          </Grid>
+          <Slider Style="{StaticResource OpacitySliderStyle}"
+                  Minimum="0"
+                  Maximum="100"
+                  TickFrequency="5"
+                  IsSnapToTickEnabled="True"
+                  SmallChange="5"
+                  LargeChange="10"
+                  Value="{Binding SpeechVolume, Mode=TwoWay}"
+                  AutomationProperties.Name="{Binding Strings.SpeechVolume}" />
+
+          <Button Margin="0,14,0,4"
+                  Height="36"
+                  Style="{StaticResource SecondaryButtonStyle}"
+                  Content="{Binding Strings.TestVoice}"
+                  Click="TestVoice_Click" />
+        </StackPanel>
+      </ScrollViewer>
+
+      <Button Grid.Row="2"
+              Margin="0,14,0,0"
+              Style="{StaticResource PrimaryButtonStyle}"
+              Content="{Binding Strings.SettingsClose}"
+              Click="Close_Click" />
+    </Grid>
+  </Border>
+</Window>

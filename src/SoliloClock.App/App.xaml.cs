@@ -78,6 +78,7 @@ public partial class App : Application
         MainWindow = _window;
 
         _trayIcon = new TrayIconService(_viewModel, _window);
+        _trayIcon.SettingsRequested += OnSettingsRequested;
 
         _window.Show();
         _viewModel.Start();
@@ -192,4 +193,22 @@ public partial class App : Application
 
     private void OnNotifyRequested(object? sender, Notification notification) =>
         _trayIcon?.ShowBalloon(notification.Title, notification.Message);
+
+    private void OnSettingsRequested(object? sender, EventArgs e)
+    {
+        if (_viewModel is null || _window is null)
+        {
+            return;
+        }
+
+        var dialog = new SettingsWindow
+        {
+            DataContext = _viewModel,
+            Owner = _window.IsVisible ? _window : null,
+            WindowStartupLocation = _window.IsVisible
+                ? WindowStartupLocation.CenterOwner
+                : WindowStartupLocation.CenterScreen,
+        };
+        dialog.ShowDialog();
+    }
 }

@@ -616,12 +616,17 @@ human authorship. `STATUS.md` records what shipped, what is still a draft, and
 which languages lack a compatible voice.
 
 ### M3 — Delight and reminders
-- [ ] Opt-in usage/break reminders, measured session activity and cooldowns.
-- [ ] Quiet hours, tone presets, categories, rare easter eggs and optional chimes.
-- [ ] **Surface the settings that already exist only in JSON:** 12/24-hour format,
+
+**M3.1 — Settings surface (complete).**
+- [x] **Surface the settings that already exist only in JSON:** 12/24-hour format,
       natural vs exact time, joke rate, tone, family-friendly mode and speech
-      rate/volume, reachable from a small tray **Settings** entry (the tray menu in §4
-      already promises it). Keep the main window free of a giant settings panel.
+      rate/volume, reachable from a small tray **Settings** entry. The dialog applies
+      changes live, saves through the existing debounced settings writer, and stays
+      out of the main window. All 36 catalogs carry the thirteen new keys.
+
+**M3.2 — Quiet hours and reminders (next).**
+- [ ] Opt-in usage/break reminders, measured session activity and cooldowns.
+- [ ] Quiet hours, category filters, rare easter eggs and optional chimes.
 - [ ] Speech bubble animation, reduced motion, optional hotkey.
 
 ### M4 — Polish and distribution

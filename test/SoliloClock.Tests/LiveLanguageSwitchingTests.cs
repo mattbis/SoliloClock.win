@@ -209,6 +209,37 @@ public sealed class LiveLanguageSwitchingTests : IDisposable
         Assert.StartsWith(LocalizationCatalog.CreateUiText("en-GB")[LocalizationKeys.StatusSpeakingNow], viewModel.Status, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void SettingsProperties_ApplyLiveAndClampToSupportedValues()
+    {
+        _viewModel.Use24Hour = true;
+        Assert.DoesNotContain("AM", _viewModel.DigitalTime, StringComparison.Ordinal);
+        Assert.DoesNotContain("PM", _viewModel.DigitalTime, StringComparison.Ordinal);
+
+        _viewModel.Use24Hour = false;
+        Assert.Matches("(AM|PM)", _viewModel.DigitalTime);
+
+        _viewModel.ToneIndex = 2;
+        Assert.Equal(2, _viewModel.ToneIndex);
+        _viewModel.ToneIndex = 0;
+        Assert.Equal(0, _viewModel.ToneIndex);
+
+        _viewModel.JokePercent = 33;
+        Assert.Equal(AppSettings.DefaultJokePercent, _viewModel.JokePercent);
+        _viewModel.JokePercent = 50;
+        Assert.Equal(50, _viewModel.JokePercent);
+
+        _viewModel.SpeechRate = 40;
+        Assert.Equal(10, _viewModel.SpeechRate);
+        _viewModel.SpeechVolume = -20;
+        Assert.Equal(0, _viewModel.SpeechVolume);
+
+        _viewModel.FamilyFriendly = true;
+        _viewModel.UseNaturalTime = false;
+        Assert.True(_viewModel.FamilyFriendly);
+        Assert.False(_viewModel.UseNaturalTime);
+    }
+
     public void Dispose()
     {
         _viewModel.Dispose();

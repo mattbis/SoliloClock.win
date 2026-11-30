@@ -79,6 +79,20 @@ public static class LocalizationKeys
     public const string TrayAnnounceIn = "tray.announceIn";
     public const string TraySpeechSameAsUi = "tray.speechSameAsUi";
     public const string TrayProvisionalSuffix = "tray.provisionalSuffix";
+    public const string TraySettings = "tray.settings";
+
+    public const string SettingsTitle = "settings.title";
+    public const string SettingsTwentyFourHour = "settings.twentyFourHour";
+    public const string SettingsNaturalTime = "settings.naturalTime";
+    public const string SettingsJokeRate = "settings.jokeRate";
+    public const string SettingsTone = "settings.tone";
+    public const string SettingsTonePolite = "settings.tone.polite";
+    public const string SettingsToneCheeky = "settings.tone.cheeky";
+    public const string SettingsToneUnhinged = "settings.tone.unhinged";
+    public const string SettingsFamilyFriendly = "settings.familyFriendly";
+    public const string SettingsSpeechRate = "settings.speechRate";
+    public const string SettingsSpeechVolume = "settings.speechVolume";
+    public const string SettingsClose = "settings.close";
 
     public const string CloseToTrayMessage = "closeToTray.message";
     public const string VoiceTestSample = "voice.testSample";

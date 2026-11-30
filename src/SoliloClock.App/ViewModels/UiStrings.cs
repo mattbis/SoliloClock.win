@@ -29,6 +29,19 @@ public sealed class UiStrings
         AnalogClockName = text[LocalizationKeys.A11yClock];
         LastSpokenName = text[LocalizationKeys.A11yLastSpoken];
         SpeakNowAutomation = text[LocalizationKeys.A11ySpeakNow];
+        SettingsTitle = text[LocalizationKeys.SettingsTitle];
+        TwentyFourHour = text[LocalizationKeys.SettingsTwentyFourHour];
+        NaturalTime = text[LocalizationKeys.SettingsNaturalTime];
+        JokeRate = text[LocalizationKeys.SettingsJokeRate];
+        Tone = text[LocalizationKeys.SettingsTone];
+        TonePolite = text[LocalizationKeys.SettingsTonePolite];
+        ToneCheeky = text[LocalizationKeys.SettingsToneCheeky];
+        ToneUnhinged = text[LocalizationKeys.SettingsToneUnhinged];
+        FamilyFriendly = text[LocalizationKeys.SettingsFamilyFriendly];
+        SpeechRate = text[LocalizationKeys.SettingsSpeechRate];
+        SpeechVolume = text[LocalizationKeys.SettingsSpeechVolume];
+        SettingsClose = text[LocalizationKeys.SettingsClose];
+        TestVoice = text[LocalizationKeys.TrayTestVoice];
     }
 
     public string AppName { get; }
@@ -66,4 +79,30 @@ public sealed class UiStrings
     public string LastSpokenName { get; }
 
     public string SpeakNowAutomation { get; }
+
+    public string SettingsTitle { get; }
+
+    public string TwentyFourHour { get; }
+
+    public string NaturalTime { get; }
+
+    public string JokeRate { get; }
+
+    public string Tone { get; }
+
+    public string TonePolite { get; }
+
+    public string ToneCheeky { get; }
+
+    public string ToneUnhinged { get; }
+
+    public string FamilyFriendly { get; }
+
+    public string SpeechRate { get; }
+
+    public string SpeechVolume { get; }
+
+    public string SettingsClose { get; }
+
+    public string TestVoice { get; }
 }

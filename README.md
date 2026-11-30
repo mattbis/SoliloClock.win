@@ -65,7 +65,7 @@ The M0 skeleton and M1 "minimum lovable product" are implemented:
   close-to-tray dialog mirror for Arabic and Hebrew.
 
 Not yet implemented: native-speaker review of the drafted packs, quiet hours, usage
-reminders, tone/category settings UI, diagnostics page, installer (M3/M4). Welsh is
+reminders, category filters, diagnostics page, installer (M3.2/M4). Welsh is
 usable but explicitly a draft, not a finished translation.
 
 ## Requirements
@@ -130,6 +130,9 @@ much smaller, and size reduction/compression is planned for M4.
 - The theme chip cycles all five themes; the tray menu also lists them. In the
   **Transparent** theme an opacity slider appears. **Always on top** is the pin
   button (also in tray Options).
+- **Settings…** in tray Options opens a small dialog for the 24-hour clock,
+  natural time, joke rate, tone, family-friendly mode and speech rate/volume.
+  Changes apply immediately and are saved automatically.
 - **Reduced motion** is in tray Options. It is also forced on when Windows
   reports animations are disabled. When hidden, the clock stops rendering
   entirely; announcements continue.
@@ -258,10 +261,15 @@ Selection:
 
 ## Settings
 
-`%APPDATA%\SoliloClock\settings.json`, written atomically via a temp file and
-replace. A malformed file is backed up as `settings.invalid-<timestamp>.json`
-and defaults are used. Values are validated and clamped on load. The app never
-needs administrator rights and writes nowhere else.
+tray **Options → Settings…** edits the common choices: 12/24-hour clock, natural
+or exact time, joke rate, tone, family-friendly mode and speech rate/volume. The
+dialog mirrors for right-to-left languages and applies changes as you make them.
+
+Values live in `%APPDATA%\SoliloClock\settings.json`, written atomically via a
+temp file and replace. A malformed file is backed up as
+`settings.invalid-<timestamp>.json` and defaults are used. Values are validated
+and clamped on load. The app never needs administrator rights and writes nowhere
+else.
 
 ## Repository layout
 
