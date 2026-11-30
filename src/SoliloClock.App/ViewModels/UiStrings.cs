@@ -40,6 +40,15 @@ public sealed class UiStrings
         FamilyFriendly = text[LocalizationKeys.SettingsFamilyFriendly];
         SpeechRate = text[LocalizationKeys.SettingsSpeechRate];
         SpeechVolume = text[LocalizationKeys.SettingsSpeechVolume];
+        Content = text[LocalizationKeys.SettingsContent];
+        CategoryComputer = text[LocalizationKeys.SettingsCategoryComputer];
+        CategoryDaytime = text[LocalizationKeys.SettingsCategoryDaytime];
+        CategoryBreak = text[LocalizationKeys.SettingsCategoryBreak];
+        CategoryFortune = text[LocalizationKeys.SettingsCategoryFortune];
+        CategoryRare = text[LocalizationKeys.SettingsCategoryRare];
+        CategoryUser = text[LocalizationKeys.SettingsCategoryUser];
+        ChimeEnabled = text[LocalizationKeys.SettingsChimeEnabled];
+        HotkeyEnabled = text[LocalizationKeys.SettingsHotkeyEnabled];
         QuietHours = text[LocalizationKeys.SettingsQuietHours];
         QuietHoursEnabled = text[LocalizationKeys.SettingsQuietHoursEnabled];
         QuietFrom = text[LocalizationKeys.SettingsQuietFrom];
@@ -107,6 +116,24 @@ public sealed class UiStrings
     public string SpeechRate { get; }
 
     public string SpeechVolume { get; }
+
+    public string Content { get; }
+
+    public string CategoryComputer { get; }
+
+    public string CategoryDaytime { get; }
+
+    public string CategoryBreak { get; }
+
+    public string CategoryFortune { get; }
+
+    public string CategoryRare { get; }
+
+    public string CategoryUser { get; }
+
+    public string ChimeEnabled { get; }
+
+    public string HotkeyEnabled { get; }
 
     public string QuietHours { get; }
 

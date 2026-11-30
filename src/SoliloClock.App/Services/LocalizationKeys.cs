@@ -92,6 +92,16 @@ public static class LocalizationKeys
     public const string SettingsFamilyFriendly = "settings.familyFriendly";
     public const string SettingsSpeechRate = "settings.speechRate";
     public const string SettingsSpeechVolume = "settings.speechVolume";
+    public const string SettingsContent = "settings.content";
+    public const string SettingsCategoryComputer = "settings.categoryComputer";
+    public const string SettingsCategoryDaytime = "settings.categoryDaytime";
+    public const string SettingsCategoryBreak = "settings.categoryBreak";
+    public const string SettingsCategoryFortune = "settings.categoryFortune";
+    public const string SettingsCategoryRare = "settings.categoryRare";
+    public const string SettingsCategoryUser = "settings.categoryUser";
+    public const string SettingsChimeEnabled = "settings.chimeEnabled";
+    public const string SettingsHotkeyEnabled = "settings.hotkeyEnabled";
+
     public const string SettingsQuietHours = "settings.quietHours";
     public const string SettingsQuietHoursEnabled = "settings.quietHoursEnabled";
     public const string SettingsQuietFrom = "settings.quietFrom";
@@ -102,6 +112,7 @@ public static class LocalizationKeys
     public const string SettingsClose = "settings.close";
 
     public const string StatusQuietHours = "status.quietHours";
+    public const string StatusHotkeyUnavailable = "status.hotkeyUnavailable";
 
     public const string CloseToTrayMessage = "closeToTray.message";
     public const string VoiceTestSample = "voice.testSample";

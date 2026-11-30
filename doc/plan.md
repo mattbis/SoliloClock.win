@@ -630,8 +630,15 @@ which languages lack a compatible voice.
 - [x] Quiet hours with a half-hour start/end window that may cross midnight. Scheduled
       announcements and reminders are skipped inside the window; explicit **Speak now**
       and **I'm feeling lucky** still work.
-- [ ] Category filters, rare easter eggs and optional chimes.
-- [ ] Speech bubble animation, reduced motion, optional hotkey.
+
+**M3.3 — Content controls and finishing touches (complete).**
+- [x] Six phrase-category switches (computer/work, time of day, break, fortunes,
+      rare/seasonal, own lines); disabled groups are excluded from scheduled jokes.
+- [x] Rare and seasonal lines are offered on only 5% of eligible announcements.
+- [x] Optional chime before speech, using the Windows asterisk sound.
+- [x] Caption bubble pop (fade, scale and slide), suppressed by reduced motion.
+- [x] Optional global **Ctrl+Alt+S** Speak-now hotkey, with a localized status when
+      another app already owns the combination.
 
 ### M4 — Polish and distribution
 - [ ] Portable self-contained Windows build (consider x64 and ARM64 if practical).

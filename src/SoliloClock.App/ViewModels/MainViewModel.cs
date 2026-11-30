@@ -17,9 +17,6 @@ public sealed record Notification(string Title, string Message);
 
 public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
 {
-    private static readonly IReadOnlySet<PhraseCategory> AllCategories =
-        new HashSet<PhraseCategory>(Enum.GetValues<PhraseCategory>());
-
     private readonly SettingsService _settingsService;
     private readonly AppSettings _settings;
     private readonly ISpeechEngine _speech;
@@ -430,6 +427,74 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         }
     }
 
+    public bool CategoryComputerEnabled
+    {
+        get => IsGroupEnabled(PhraseGroups.Computer);
+        set => SetGroupEnabled(PhraseGroups.Computer, value, nameof(CategoryComputerEnabled));
+    }
+
+    public bool CategoryDaytimeEnabled
+    {
+        get => IsGroupEnabled(PhraseGroups.Daytime);
+        set => SetGroupEnabled(PhraseGroups.Daytime, value, nameof(CategoryDaytimeEnabled));
+    }
+
+    public bool CategoryBreakEnabled
+    {
+        get => IsGroupEnabled(PhraseGroups.Break);
+        set => SetGroupEnabled(PhraseGroups.Break, value, nameof(CategoryBreakEnabled));
+    }
+
+    public bool CategoryFortuneEnabled
+    {
+        get => IsGroupEnabled(PhraseGroups.Fortune);
+        set => SetGroupEnabled(PhraseGroups.Fortune, value, nameof(CategoryFortuneEnabled));
+    }
+
+    public bool CategoryRareEnabled
+    {
+        get => IsGroupEnabled(PhraseGroups.Rare);
+        set => SetGroupEnabled(PhraseGroups.Rare, value, nameof(CategoryRareEnabled));
+    }
+
+    public bool CategoryUserEnabled
+    {
+        get => IsGroupEnabled(PhraseGroups.User);
+        set => SetGroupEnabled(PhraseGroups.User, value, nameof(CategoryUserEnabled));
+    }
+
+    public bool ChimeEnabled
+    {
+        get => _settings.ChimeEnabled;
+        set
+        {
+            if (_settings.ChimeEnabled == value)
+            {
+                return;
+            }
+
+            _settings.ChimeEnabled = value;
+            OnPropertyChanged();
+            ScheduleSave();
+        }
+    }
+
+    public bool HotkeyEnabled
+    {
+        get => _settings.HotkeyEnabled;
+        set
+        {
+            if (_settings.HotkeyEnabled == value)
+            {
+                return;
+            }
+
+            _settings.HotkeyEnabled = value;
+            OnPropertyChanged();
+            ScheduleSave();
+        }
+    }
+
     public bool QuietHoursEnabled
     {
         get => _settings.QuietHoursEnabled;
@@ -711,6 +776,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         Status = _text[_speech.IsAvailable
             ? LocalizationKeys.StatusSpeakingNow
             : LocalizationKeys.StatusNoVoiceCaption];
+        PlayChime();
         _speech.Speak(utterance, CurrentSpeechOptions);
         _settings.LastSpokenAt = _clock.Now;
         ScheduleSave();
@@ -1119,6 +1185,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         _settings.LastSpokenAt = _clock.Now;
         ScheduleSave();
 
+        PlayChime();
         _speech.Speak(utterance, CurrentSpeechOptions);
     }
 
@@ -1163,6 +1230,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
         _settings.LastSpokenAt = _clock.Now;
         ScheduleSave();
 
+        PlayChime();
         _speech.Speak(utterance, CurrentSpeechOptions);
     }
 
@@ -1233,15 +1301,56 @@ public sealed class MainViewModel : INotifyPropertyChanged, IDisposable
             tone = ContentTone.Cheeky;
         }
 
+        var categories = PhraseGroups.Enabled(_settings.DisabledPhraseGroups);
+        if ((categories.Contains(PhraseCategory.Rare) || categories.Contains(PhraseCategory.Seasonal))
+            && !RarePhrasePolicy.Include(_random.Next(100)))
+        {
+            categories.Remove(PhraseCategory.Rare);
+            categories.Remove(PhraseCategory.Seasonal);
+        }
+
         var sessionMinutes = (int)Math.Max(0, (_clock.Now - _startedAt).TotalMinutes);
         var request = new PhraseRequest(
             tone,
             _settings.FamilyFriendly,
-            AllCategories,
+            categories,
             localNow,
             sessionMinutes);
 
         return _selector.Select(request)?.Text;
+    }
+
+    private bool IsGroupEnabled(string groupId) =>
+        !_settings.DisabledPhraseGroups.Contains(groupId, StringComparer.OrdinalIgnoreCase);
+
+    private void SetGroupEnabled(string groupId, bool enabled, string propertyName)
+    {
+        var contains = _settings.DisabledPhraseGroups.Contains(groupId, StringComparer.OrdinalIgnoreCase);
+        if (enabled == !contains)
+        {
+            return;
+        }
+
+        if (enabled)
+        {
+            _settings.DisabledPhraseGroups.RemoveAll(
+                id => string.Equals(id, groupId, StringComparison.OrdinalIgnoreCase));
+        }
+        else
+        {
+            _settings.DisabledPhraseGroups.Add(groupId);
+        }
+
+        OnPropertyChanged(propertyName);
+        ScheduleSave();
+    }
+
+    private void PlayChime()
+    {
+        if (_settings.ChimeEnabled)
+        {
+            System.Media.SystemSounds.Asterisk.Play();
+        }
     }
 
     private void UpdateLiveTexts()

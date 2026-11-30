@@ -6,8 +6,7 @@
         Language="{Binding WpfLanguage}"
         FlowDirection="{Binding FlowDirection}"
         Width="420"
-        SizeToContent="Height"
-        MaxHeight="800"
+        Height="780"
         WindowStartupLocation="CenterOwner"
         ShowInTaskbar="False">
 
@@ -48,7 +47,7 @@
                     VerticalScrollBarVisibility="Auto"
                     HorizontalScrollBarVisibility="Disabled"
                     HorizontalContentAlignment="Stretch">
-        <StackPanel Margin="2,0,2,0">
+        <StackPanel Margin="2,0,2,0" MaxWidth="360" HorizontalAlignment="Left">
 
           <CheckBox Content="{Binding Strings.TwentyFourHour}"
                     IsChecked="{Binding Use24Hour, Mode=TwoWay}"
@@ -154,6 +153,50 @@
                     IsChecked="{Binding FamilyFriendly, Mode=TwoWay}"
                     Margin="0,12,0,0"
                     FontSize="12"
+                    Foreground="{DynamicResource TextPrimaryBrush}" />
+
+          <TextBlock Text="{Binding Strings.Content}"
+                     FontSize="10"
+                     FontWeight="SemiBold"
+                     Margin="0,16,0,6"
+                     Foreground="{DynamicResource TextSecondaryBrush}" />
+          <UniformGrid Columns="2">
+            <CheckBox Content="{Binding Strings.CategoryComputer}"
+                      IsChecked="{Binding CategoryComputerEnabled, Mode=TwoWay}"
+                      Margin="0,2,6,4"
+                      FontSize="11"
+                      Foreground="{DynamicResource TextPrimaryBrush}" />
+            <CheckBox Content="{Binding Strings.CategoryDaytime}"
+                      IsChecked="{Binding CategoryDaytimeEnabled, Mode=TwoWay}"
+                      Margin="0,2,0,4"
+                      FontSize="11"
+                      Foreground="{DynamicResource TextPrimaryBrush}" />
+            <CheckBox Content="{Binding Strings.CategoryBreak}"
+                      IsChecked="{Binding CategoryBreakEnabled, Mode=TwoWay}"
+                      Margin="0,2,6,4"
+                      FontSize="11"
+                      Foreground="{DynamicResource TextPrimaryBrush}" />
+            <CheckBox Content="{Binding Strings.CategoryFortune}"
+                      IsChecked="{Binding CategoryFortuneEnabled, Mode=TwoWay}"
+                      Margin="0,2,0,4"
+                      FontSize="11"
+                      Foreground="{DynamicResource TextPrimaryBrush}" />
+            <CheckBox Content="{Binding Strings.CategoryRare}"
+                      IsChecked="{Binding CategoryRareEnabled, Mode=TwoWay}"
+                      Margin="0,2,6,4"
+                      FontSize="11"
+                      Foreground="{DynamicResource TextPrimaryBrush}" />
+            <CheckBox Content="{Binding Strings.CategoryUser}"
+                      IsChecked="{Binding CategoryUserEnabled, Mode=TwoWay}"
+                      Margin="0,2,0,4"
+                      FontSize="11"
+                      Foreground="{DynamicResource TextPrimaryBrush}" />
+          </UniformGrid>
+
+          <CheckBox Content="{Binding Strings.ChimeEnabled}"
+                    IsChecked="{Binding ChimeEnabled, Mode=TwoWay}"
+                    Margin="0,4,0,0"
+                    FontSize="11"
                     Foreground="{DynamicResource TextPrimaryBrush}" />
 
           <Grid Margin="0,16,0,2">
@@ -291,6 +334,12 @@
                          FontSize="10"
                          Checked="BreakInterval_Checked" />
           </UniformGrid>
+
+          <CheckBox Content="{Binding Strings.HotkeyEnabled}"
+                    IsChecked="{Binding HotkeyEnabled, Mode=TwoWay}"
+                    Margin="0,14,0,0"
+                    FontSize="11"
+                    Foreground="{DynamicResource TextPrimaryBrush}" />
 
           <Button Margin="0,14,0,4"
                   Height="36"

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace SoliloClock.Models;
 
@@ -84,6 +85,15 @@ public sealed class AppSettings
 
     /// <summary>Minutes between break reminders while the app stays open.</summary>
     public int BreakReminderMinutes { get; set; } = 90;
+
+    /// <summary>Phrase groups the user has switched off; empty means everything.</summary>
+    public List<string> DisabledPhraseGroups { get; set; } = new();
+
+    /// <summary>Play a short system chime before scheduled speech.</summary>
+    public bool ChimeEnabled { get; set; }
+
+    /// <summary>Register Ctrl+Alt+S as a global Speak now shortcut.</summary>
+    public bool HotkeyEnabled { get; set; }
 
     public bool CloseToTrayExplained { get; set; }
 

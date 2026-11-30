@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Text.Json;
 using SoliloClock.Models;
@@ -163,6 +164,13 @@ public sealed class SettingsService
         {
             settings.BreakReminderMinutes = BreakReminderIntervals.DefaultMinutes;
         }
+
+        settings.DisabledPhraseGroups = (settings.DisabledPhraseGroups ?? new())
+            .Where(id => !string.IsNullOrWhiteSpace(id))
+            .Select(id => id.Trim().ToLowerInvariant())
+            .Where(PhraseGroups.IsKnown)
+            .Distinct()
+            .ToList();
 
         settings.UiLanguage = NormalizeLanguageSetting(settings.UiLanguage);
         settings.SpeechLanguage = NormalizeLanguageSetting(settings.SpeechLanguage);

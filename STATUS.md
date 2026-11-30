@@ -1,7 +1,7 @@
 # STATUS — SoliloClock
 
 **Last updated:** 2026-11-30
-**Stage:** M0, M1 and the original M2 plan are complete: seventeen locales (M2.1–M2.6), each with a UI catalog, 100 phrases and its own time grammar. **M2.7 worldwide expansion is complete: every language Windows itself can speak now ships. Wave 1 added Danish (`da-DK`), Swedish (`sv-SE`), Norwegian Bokmål (`nb-NO`) and Czech (`cs-CZ`); wave 2 added Turkish (`tr-TR`), Hungarian (`hu-HU`), Romanian (`ro-RO`), Croatian (`hr-HR`), Bulgarian (`bg-BG`), Slovak (`sk-SK`) and Finnish (`fi-FI`); waves 3–4 added Slovenian (`sl-SI`), Catalan (`ca-ES`), Hebrew (`he-IL`), Indonesian (`id-ID`), Malay (`ms-MY`), Thai (`th-TH`), Vietnamese (`vi-VN`) and Tamil (`ta-IN`) — 36 locales shipped, none of the Windows-voice languages left.** Twenty-six machine-drafted packs carry the draft marker, the tray menu and close-to-tray dialog mirror for right-to-left Arabic and Hebrew. M3.1 (**Settings dialog**) and M3.2 (**quiet hours and opt-in break reminders**) are complete; category filters, easter eggs, optional chimes and M4 remain.
+**Stage:** M0, M1 and the original M2 plan are complete: seventeen locales (M2.1–M2.6), each with a UI catalog, 100 phrases and its own time grammar. **M2.7 worldwide expansion is complete: every language Windows itself can speak now ships. Wave 1 added Danish (`da-DK`), Swedish (`sv-SE`), Norwegian Bokmål (`nb-NO`) and Czech (`cs-CZ`); wave 2 added Turkish (`tr-TR`), Hungarian (`hu-HU`), Romanian (`ro-RO`), Croatian (`hr-HR`), Bulgarian (`bg-BG`), Slovak (`sk-SK`) and Finnish (`fi-FI`); waves 3–4 added Slovenian (`sl-SI`), Catalan (`ca-ES`), Hebrew (`he-IL`), Indonesian (`id-ID`), Malay (`ms-MY`), Thai (`th-TH`), Vietnamese (`vi-VN`) and Tamil (`ta-IN`) — 36 locales shipped, none of the Windows-voice languages left.** Twenty-six machine-drafted packs carry the draft marker, the tray menu and close-to-tray dialog mirror for right-to-left Arabic and Hebrew. **M3 is complete:** M3.1 (Settings dialog), M3.2 (quiet hours and opt-in break reminders) and M3.3 (category filters, rare-line pacing, chime, caption animation and the Ctrl+Alt+S hotkey). M4 and M5 remain.
 **Name:** SoliloClock.
 
 ## Verification in this run
@@ -9,7 +9,7 @@
 | Check | Result |
 |---|---|
 | `dotnet build SoliloClock.sln -c Release` | 0 warnings, 0 errors |
-| `dotnet test test/SoliloClock.Tests/SoliloClock.Tests.csproj -c Release --no-build` | **776 passed**, 0 failed, 0 skipped |
+| `dotnet test test/SoliloClock.Tests/SoliloClock.Tests.csproj -c Release --no-build` | **787 passed**, 0 failed, 0 skipped |
 | Release executable startup | Process stayed alive through a 7-second smoke check; no leftover process |
 | Catalog deployment | All 36 UI catalogs and all 36 phrase catalogs present in the build output (the seventeen original locales plus the nineteen M2.7 additions from `da-DK` to `ta-IN`) |
 | Single-exe packaging (2026-11-30) | The published 156 MB exe was copied alone into an empty folder (no `Resources` beside it), launched, and its window read through UI Automation: brand, tooltips, interval heading, **Speak now**, theme name, **I'm feeling lucky**, opacity label, status and footer all showed translated text, not keys |
@@ -18,7 +18,7 @@
 | M2.7 wave 1 | Danish, Swedish, Norwegian and Czech each ship a complete UI catalog, 100-phrase pack and grammar; phrasing cases, regional inheritance (`sv-FI`, `cs-SK`, `da`, `nb`) and all 1,440 minutes pass |
 | M2.7 wave 2 | Turkish, Hungarian, Romanian, Croatian, Bulgarian, Slovak and Finnish each ship the same three-part pack; accusative/dative hours, *negyed tíz*, *fără douăzeci de minute*, *petnaest minuta do deset*, *bez petnaest deset*, *pol desiatej* and *puoli kymmenen* are asserted, as are all 1,440 minutes |
 | M2.7 waves 3–4 | Slovenian, Catalan, Hebrew, Indonesian, Malay, Thai, Vietnamese and Tamil each ship the same three-part pack; *in petnajst*/*dvajset minut do deset*, *les deu menys quart*, *השעה עשר פחות רבע*, *setengah sepuluh*, *kurang suku*, *เก้าโมงครึ่ง*, *chín giờ rưỡi* and *பத்து மணிக்கு இருபது நிமிடம்* are asserted, as are all 1,440 minutes; Hebrew resolves right-to-left |
-| UI string completeness | Reflected test requires every `LocalizationKeys` constant in every shipped catalog; all 36 catalogs now hold 96 keys |
+| UI string completeness | Reflected test requires every `LocalizationKeys` constant in every shipped catalog; all 36 catalogs now hold 106 keys |
 | Shipped-locale gate | `LocaleDefinition.IsShipped` now requires UI strings, time grammar **and** a phrase catalog; a test covers all three flags, so a locale cannot enter the picker half-finished |
 | Voice menu grouping | `VoiceCatalog.Speaks` tests cover language matching and blank cultures; matching voices are grouped ahead of others and a pinned incompatible voice is labelled. The open menu itself was not clicked through |
 | French phrasing | 18 natural 12-hour cases, 7 twenty-four-hour and 4 exact-reading cases assert the whole sentence |
@@ -291,6 +291,20 @@ taken.
 - [x] Both are editable in the Settings dialog, and all 36 catalogs gained eight
       keys (`settings.quiet*`, `settings.break*`, `status.quietHours`) — 96 keys each.
 
+## Completed — M3.3 content controls and finishing touches (2026-11-30)
+
+- [x] **Six phrase-category switches** (computer/work, time of day, break, fortunes,
+      rare/seasonal, own lines) are persisted as a small disabled-group list and
+      excluded from scheduled joke selection. Rare/seasonal lines are offered on 5%
+      of eligible announcements so they stay occasional.
+- [x] **Optional chime** before speech via the Windows asterisk sound.
+- [x] **Caption bubble pop**: opacity, 96%-scale and 6 px slide animation, skipped
+      entirely when reduced motion is on.
+- [x] **Optional global Ctrl+Alt+S** Speak-now hotkey. Registration failure (another
+      app owns it) is reported in the status line; disabling unregisters it.
+- [x] Ten new catalog keys bring every catalog to 106. Group mapping, rare pacing,
+      normalization and view-model toggles are unit-tested.
+
 ## Language behaviour
 
 | Setting | `null` / `auto` | explicit tag |
@@ -346,10 +360,15 @@ what the user then sees and hears.
 - The Voice menu groups voices by the announcement language and labels an
   incompatible pinned voice, but the opened menu itself was not clicked through; the
   matching logic is unit-tested, the rendering is not.
-- The Settings dialog was rendered and visually inspected via `PrintWindow` at both
-  M3.1 and M3.2 sizes; the tray entry itself cannot be clicked from this environment,
-  so the entry point is wired but unclicked. Its bindings, live updates, clamps and
-  quiet-window state are covered by view-model tests.
+- The Settings dialog was rendered and visually inspected via `PrintWindow` at the
+  M3.1, M3.2 and final M3.3 sizes, including its scrollbar and pinned Close button;
+  the tray entry itself cannot be clicked from this environment, so the entry point is
+  wired but unclicked. Bindings, live updates, clamps and toggle state are covered by
+  view-model tests.
+- The chime was not listened to, and the global hotkey was not pressed or
+  conflict-tested at runtime; only registration/unregistration code paths compile and
+  the failure message is wired. The caption pop is a rendered animation and was not
+  observed in motion (stills only).
 - Quiet-hours suppression is tested through `QuietHours` and the view-model state, but
   the scheduled announcement timer was not driven end to end; break-reminder timing
   likewise has no dispatcher-driven test. Neither new control was clicked through in
@@ -370,5 +389,5 @@ what the user then sees and hears.
 3. **Visual verification** of the Arabic and Hebrew RTL window/tray, CJK, Thai,
    Devanagari and Tamil line breaking and font fallback, plus one audible announcement
    per language on a machine with the voice.
-4. M3 remainder: category filters, rare easter eggs, optional chimes and diagnostics.
+4. M4: shrink the self-contained release and add the voice-character pass.
 5. M5: package the app as MSIX and add Microsoft Store publishing scripts (next).

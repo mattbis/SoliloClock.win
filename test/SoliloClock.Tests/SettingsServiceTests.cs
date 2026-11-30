@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using SoliloClock.Models;
@@ -127,6 +128,7 @@ public sealed class SettingsServiceTests : IDisposable
             QuietStartMinutes = 22 * 60 + 10,
             QuietEndMinutes = 25 * 60,
             BreakReminderMinutes = 45,
+            DisabledPhraseGroups = new List<string> { "computer", "COMPUTER", "nope", " rare " },
         };
 
         var normalized = SettingsService.Normalize(settings);
@@ -141,6 +143,7 @@ public sealed class SettingsServiceTests : IDisposable
         Assert.Equal(22 * 60, normalized.QuietStartMinutes);
         Assert.Equal(23 * 60 + 30, normalized.QuietEndMinutes);
         Assert.Equal(BreakReminderIntervals.DefaultMinutes, normalized.BreakReminderMinutes);
+        Assert.Equal(new[] { "computer", "rare" }, normalized.DisabledPhraseGroups);
     }
 
     [Fact]

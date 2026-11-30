@@ -210,6 +210,28 @@ public sealed class LiveLanguageSwitchingTests : IDisposable
     }
 
     [Fact]
+    public void CategoryChimeAndHotkeyProperties_ToggleIndependently()
+    {
+        Assert.True(_viewModel.CategoryComputerEnabled);
+
+        _viewModel.CategoryComputerEnabled = false;
+        _viewModel.CategoryRareEnabled = false;
+
+        Assert.False(_viewModel.CategoryComputerEnabled);
+        Assert.False(_viewModel.CategoryRareEnabled);
+        Assert.True(_viewModel.CategoryDaytimeEnabled);
+
+        _viewModel.CategoryComputerEnabled = true;
+        Assert.True(_viewModel.CategoryComputerEnabled);
+        Assert.False(_viewModel.CategoryRareEnabled);
+
+        _viewModel.ChimeEnabled = true;
+        _viewModel.HotkeyEnabled = true;
+        Assert.True(_viewModel.ChimeEnabled);
+        Assert.True(_viewModel.HotkeyEnabled);
+    }
+
+    [Fact]
     public void QuietHoursProperties_ReportTheCurrentWindowAndFormatLabels()
     {
         // A 00:00–23:30 window is quiet at any time the fake clock reports.

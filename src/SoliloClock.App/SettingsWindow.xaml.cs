@@ -13,6 +13,7 @@ public partial class SettingsWindow : Window
     public SettingsWindow()
     {
         InitializeComponent();
+        Height = Math.Min(780, SystemParameters.WorkArea.Height - 40);
         Loaded += (_, _) => SyncFromViewModel();
         PreviewKeyDown += OnPreviewKeyDown;
     }

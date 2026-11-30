@@ -221,12 +221,21 @@
                 AutomationProperties.Name="{Binding Strings.WindowOpacity}" />
       </StackPanel>
 
-      <Border Grid.Row="7"
+      <Border x:Name="CaptionBubble"
+              Grid.Row="7"
               Margin="0,12,0,0"
               MinHeight="56"
               CornerRadius="14"
               Padding="12,8"
+              Opacity="1"
+              RenderTransformOrigin="0.5,0.5"
               Background="{DynamicResource SurfaceBrush}">
+        <Border.RenderTransform>
+          <TransformGroup>
+            <ScaleTransform x:Name="CaptionScale" ScaleX="1" ScaleY="1" />
+            <TranslateTransform x:Name="CaptionSlide" Y="0" />
+          </TransformGroup>
+        </Border.RenderTransform>
         <TextBlock x:Name="CaptionText"
                    Text="{Binding Caption}"
                    TextWrapping="Wrap"
